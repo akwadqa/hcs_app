@@ -1,17 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hcs/features/Home/deep_clean/data/deep_clean_remote_data_source.dart';
 import 'package:hcs/features/Home/deep_clean/domain/models/deep_clean_order_params.dart';
 import 'package:hcs/features/Home/deep_clean/domain/models/service_item_model.dart';
+import 'package:hcs/src/network/services/dio_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:hcs/src/network/services/dio_client.dart';
 part 'deep_clean_repository.g.dart';
 
-@riverpod
-DeepCleanRepository deepCleanRepository(Ref ref) {
-  final network = ref.read(networkServiceProvider());
-  return DeepCleanRepository(DeepCleanRemoteDataSource(network));
-}
+@Riverpod(keepAlive: true)
+DeepCleanRepository deepCleanRepository(Ref ref) => DeepCleanRepository(
+  DeepCleanRemoteDataSource(ref.watch(networkServiceProvider)),
+);
 
 class DeepCleanRepository {
   final DeepCleanRemoteDataSource _remote;
@@ -28,6 +26,7 @@ class DeepCleanRepository {
     return res.data ?? const [];
   }
 
+  /// Not used by the app (orders go through `create_service_order`).
   Future<void> createOrder(DeepCleanOrderParams params) async {
     final res = await _remote.createOrder(params);
     if (!res.hasSucceeded) {

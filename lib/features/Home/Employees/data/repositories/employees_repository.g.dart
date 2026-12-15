@@ -6,23 +6,53 @@ part of 'employees_repository.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$employeesRepositoryHash() =>
-    r'3fd691b53a076b63d32ad5f5cc5f4222e3843a76';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [employeesRepository].
 @ProviderFor(employeesRepository)
-final employeesRepositoryProvider = Provider<EmployeesRepository>.internal(
-  employeesRepository,
-  name: r'employeesRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$employeesRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final employeesRepositoryProvider = EmployeesRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef EmployeesRepositoryRef = ProviderRef<EmployeesRepository>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class EmployeesRepositoryProvider
+    extends
+        $FunctionalProvider<
+          EmployeesRepository,
+          EmployeesRepository,
+          EmployeesRepository
+        >
+    with $Provider<EmployeesRepository> {
+  EmployeesRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'employeesRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$employeesRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<EmployeesRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  EmployeesRepository create(Ref ref) {
+    return employeesRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(EmployeesRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<EmployeesRepository>(value),
+    );
+  }
+}
+
+String _$employeesRepositoryHash() =>
+    r'6237b254183398911cc955501df5bc5e8c28b4f4';

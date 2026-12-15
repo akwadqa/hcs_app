@@ -1,36 +1,28 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+
 import 'package:hcs/features/app/data/repository/app_data_repository.dart';
 import 'package:hcs/features/app/presentation/app_service.dart';
+import 'package:hcs/src/network/exception/dio_exceptions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_controller.g.dart';
+
 @Riverpod(keepAlive: true)
 class AppController extends _$AppController {
   @override
-  Future<void>? build() async {
-    return;
-  }
+  FutureOr<void> build() {}
 
   Future<void> checkAppVersion() async {
-    // state = const AsyncLoading();
-
-
+    final appRepository = ref.read(appDataRepositoryProvider);
     try {
-      final appRepository = ref.watch(appDataRepositoryProvider);
-
       final result = await appRepository.getAppVersion();
-     await ref.read(appServiceProvider.notifier).checkAppVersion(result.data!);
-      // final slom = await ref
-      //     .read(serviceTypesControllerProvider.notifier)
-      //     .getServiceTypes(context);
-      // state = AsyncData(currentState);
-      
-    } catch (e) {
-      debugPrint("❌ Error checkAppVersion: $e");
-      state = AsyncError(e, StackTrace.current);
+      if (!ref.mounted) return;
+      final versionUpdate = result.data;
+      if (versionUpdate == null) throw AppException(result.message);
+      await ref.read(appServiceProvider.notifier).checkAppVersion(versionUpdate);
+    } catch (e, st) {
+      if (!ref.mounted) return;
+      state = AsyncError(e, st);
     }
   }
-
-
 }

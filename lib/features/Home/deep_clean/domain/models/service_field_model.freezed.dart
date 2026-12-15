@@ -1,7 +1,6 @@
-// dart format width=80
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'service_field_model.dart';
@@ -10,6 +9,7 @@ part of 'service_field_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -29,16 +29,21 @@ $FieldOptionCopyWith<FieldOption> get copyWith => _$FieldOptionCopyWithImpl<Fiel
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FieldOption&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.price, price) || other.price == price)&&(identical(other.isQuote, isQuote) || other.isQuote == isQuote));
+  final _this = this as FieldOption;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FieldOption&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.isQuote, _this.isQuote) || other.isQuote == _this.isQuote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,label,price,isQuote);
+int get hashCode {
+  final _this = this as FieldOption;
+  return Object.hash(runtimeType,_this.id,_this.label,_this.price,_this.isQuote);
+}
 
 @override
 String toString() {
-  return 'FieldOption(id: $id, label: $label, price: $price, isQuote: $isQuote)';
+  final _this = this as FieldOption;
+  return 'FieldOption(id: ${_this.id}, label: ${_this.label}, price: ${_this.price}, isQuote: ${_this.isQuote})';
 }
 
 
@@ -67,7 +72,7 @@ class _$FieldOptionCopyWithImpl<$Res>
 /// Create a copy of FieldOption
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? label = null,Object? price = freezed,Object? isQuote = null,}) {
-  return _then(_self.copyWith(
+  return _then(FieldOption(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
@@ -78,6 +83,136 @@ as bool,
 
 }
 
+
+/// Adds pattern-matching-related methods to [FieldOption].
+extension FieldOptionPatterns on FieldOption {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _FieldOption value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _FieldOption() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _FieldOption value)  $default,){
+final _that = this;
+switch (_that) {
+case _FieldOption():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _FieldOption value)?  $default,){
+final _that = this;
+switch (_that) {
+case _FieldOption() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String label,  double? price, @JsonKey(name: 'is_quote')  bool isQuote)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _FieldOption() when $default != null:
+return $default(_that.id,_that.label,_that.price,_that.isQuote);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String label,  double? price, @JsonKey(name: 'is_quote')  bool isQuote)  $default,) {final _that = this;
+switch (_that) {
+case _FieldOption():
+return $default(_that.id,_that.label,_that.price,_that.isQuote);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String label,  double? price, @JsonKey(name: 'is_quote')  bool isQuote)?  $default,) {final _that = this;
+switch (_that) {
+case _FieldOption() when $default != null:
+return $default(_that.id,_that.label,_that.price,_that.isQuote);case _:
+  return null;
+
+}
+}
+
+}
 
 /// @nodoc
 @JsonSerializable()
@@ -104,16 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FieldOption&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.price, price) || other.price == price)&&(identical(other.isQuote, isQuote) || other.isQuote == isQuote));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FieldOption&&(identical(other.id, id) || other.id == id)&&(identical(other.label, label) || other.label == label)&&(identical(other.price, price) || other.price == price)&&(identical(other.isQuote, isQuote) || other.isQuote == isQuote));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,label,price,isQuote);
+int get hashCode {
+    return Object.hash(runtimeType,id,label,price,isQuote);
+}
 
 @override
 String toString() {
-  return 'FieldOption(id: $id, label: $label, price: $price, isQuote: $isQuote)';
+    return 'FieldOption(id: $id, label: $label, price: $price, isQuote: $isQuote)';
 }
 
 
@@ -171,16 +308,21 @@ $ServiceFieldCopyWith<ServiceField> get copyWith => _$ServiceFieldCopyWithImpl<S
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceField&&(identical(other.key, key) || other.key == key)&&(identical(other.label, label) || other.label == label)&&(identical(other.type, type) || other.type == type)&&(identical(other.required, required) || other.required == required)&&(identical(other.hint, hint) || other.hint == hint)&&const DeepCollectionEquality().equals(other.options, options)&&(identical(other.dependsOn, dependsOn) || other.dependsOn == dependsOn)&&const DeepCollectionEquality().equals(other.optionsByParent, optionsByParent));
+  final _this = this as ServiceField;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ServiceField&&(identical(other.key, _this.key) || other.key == _this.key)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.required, _this.required) || other.required == _this.required)&&(identical(other.hint, _this.hint) || other.hint == _this.hint)&&const DeepCollectionEquality().equals(other.options, _this.options)&&(identical(other.dependsOn, _this.dependsOn) || other.dependsOn == _this.dependsOn)&&const DeepCollectionEquality().equals(other.optionsByParent, _this.optionsByParent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,label,type,required,hint,const DeepCollectionEquality().hash(options),dependsOn,const DeepCollectionEquality().hash(optionsByParent));
+int get hashCode {
+  final _this = this as ServiceField;
+  return Object.hash(runtimeType,_this.key,_this.label,_this.type,_this.required,_this.hint,const DeepCollectionEquality().hash(_this.options),_this.dependsOn,const DeepCollectionEquality().hash(_this.optionsByParent));
+}
 
 @override
 String toString() {
-  return 'ServiceField(key: $key, label: $label, type: $type, required: $required, hint: $hint, options: $options, dependsOn: $dependsOn, optionsByParent: $optionsByParent)';
+  final _this = this as ServiceField;
+  return 'ServiceField(key: ${_this.key}, label: ${_this.label}, type: ${_this.type}, required: ${_this.required}, hint: ${_this.hint}, options: ${_this.options}, dependsOn: ${_this.dependsOn}, optionsByParent: ${_this.optionsByParent})';
 }
 
 
@@ -209,7 +351,7 @@ class _$ServiceFieldCopyWithImpl<$Res>
 /// Create a copy of ServiceField
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? label = null,Object? type = null,Object? required = null,Object? hint = freezed,Object? options = null,Object? dependsOn = freezed,Object? optionsByParent = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ServiceField(
 key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -225,11 +367,141 @@ as Map<String, List<FieldOption>>?,
 }
 
 
+/// Adds pattern-matching-related methods to [ServiceField].
+extension ServiceFieldPatterns on ServiceField {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ServiceField value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ServiceField() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ServiceField value)  $default,){
+final _that = this;
+switch (_that) {
+case _ServiceField():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ServiceField value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ServiceField() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String key,  String label,  FieldType type,  bool required,  String? hint,  List<FieldOption> options, @JsonKey(name: 'depends_on')  String? dependsOn, @JsonKey(name: 'options_by_parent')  Map<String, List<FieldOption>>? optionsByParent)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ServiceField() when $default != null:
+return $default(_that.key,_that.label,_that.type,_that.required,_that.hint,_that.options,_that.dependsOn,_that.optionsByParent);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String key,  String label,  FieldType type,  bool required,  String? hint,  List<FieldOption> options, @JsonKey(name: 'depends_on')  String? dependsOn, @JsonKey(name: 'options_by_parent')  Map<String, List<FieldOption>>? optionsByParent)  $default,) {final _that = this;
+switch (_that) {
+case _ServiceField():
+return $default(_that.key,_that.label,_that.type,_that.required,_that.hint,_that.options,_that.dependsOn,_that.optionsByParent);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String key,  String label,  FieldType type,  bool required,  String? hint,  List<FieldOption> options, @JsonKey(name: 'depends_on')  String? dependsOn, @JsonKey(name: 'options_by_parent')  Map<String, List<FieldOption>>? optionsByParent)?  $default,) {final _that = this;
+switch (_that) {
+case _ServiceField() when $default != null:
+return $default(_that.key,_that.label,_that.type,_that.required,_that.hint,_that.options,_that.dependsOn,_that.optionsByParent);case _:
+  return null;
+
+}
+}
+
+}
+
 /// @nodoc
 @JsonSerializable()
 
 class _ServiceField implements ServiceField {
-  const _ServiceField({required this.key, required this.label, this.type = FieldType.text, this.required = true, this.hint, final  List<FieldOption> options = const [], @JsonKey(name: 'depends_on') this.dependsOn, @JsonKey(name: 'options_by_parent') final  Map<String, List<FieldOption>>? optionsByParent}): _options = options,_optionsByParent = optionsByParent;
+  const _ServiceField({required this.key, required this.label, this.type = FieldType.text, this.required = true, this.hint,  List<FieldOption> options = const [], @JsonKey(name: 'depends_on') this.dependsOn, @JsonKey(name: 'options_by_parent')  Map<String, List<FieldOption>>? optionsByParent}): _options = options,_optionsByParent = optionsByParent;
   factory _ServiceField.fromJson(Map<String, dynamic> json) => _$ServiceFieldFromJson(json);
 
 @override final  String key;
@@ -268,16 +540,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceField&&(identical(other.key, key) || other.key == key)&&(identical(other.label, label) || other.label == label)&&(identical(other.type, type) || other.type == type)&&(identical(other.required, required) || other.required == required)&&(identical(other.hint, hint) || other.hint == hint)&&const DeepCollectionEquality().equals(other._options, _options)&&(identical(other.dependsOn, dependsOn) || other.dependsOn == dependsOn)&&const DeepCollectionEquality().equals(other._optionsByParent, _optionsByParent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ServiceField&&(identical(other.key, key) || other.key == key)&&(identical(other.label, label) || other.label == label)&&(identical(other.type, type) || other.type == type)&&(identical(other.required, required) || other.required == required)&&(identical(other.hint, hint) || other.hint == hint)&&const DeepCollectionEquality().equals(other.options, _options)&&(identical(other.dependsOn, dependsOn) || other.dependsOn == dependsOn)&&const DeepCollectionEquality().equals(other.optionsByParent, _optionsByParent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,key,label,type,required,hint,const DeepCollectionEquality().hash(_options),dependsOn,const DeepCollectionEquality().hash(_optionsByParent));
+int get hashCode {
+    return Object.hash(runtimeType,key,label,type,required,hint,const DeepCollectionEquality().hash(_options),dependsOn,const DeepCollectionEquality().hash(_optionsByParent));
+}
 
 @override
 String toString() {
-  return 'ServiceField(key: $key, label: $label, type: $type, required: $required, hint: $hint, options: $options, dependsOn: $dependsOn, optionsByParent: $optionsByParent)';
+    return 'ServiceField(key: $key, label: $label, type: $type, required: $required, hint: $hint, options: $options, dependsOn: $dependsOn, optionsByParent: $optionsByParent)';
 }
 
 

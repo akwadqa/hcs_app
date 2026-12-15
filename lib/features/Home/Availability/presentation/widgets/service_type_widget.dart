@@ -6,37 +6,38 @@ import 'package:hcs/features/Home/Availability/presentation/controllers/availabi
 import 'package:hcs/features/Home/Customer/presentation/widgets/drop_down_textfield.dart';
 import 'package:hcs/src/enums/service_type.dart';
 import 'package:hcs/src/manager/app_strings.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
+/// Read-only dropdown showing the selected service type.
 class ServiceTypeMenu extends ConsumerWidget {
-  ServiceTypeMenu({super.key});
+  const ServiceTypeMenu({super.key});
 
-  List<String> serviceTypeStringList = [
+  static final List<String> _serviceTypes = [
     ServiceType.onCall,
     ServiceType.packages,
     ServiceType.deepClean,
     ServiceType.maintenance,
-  ].map((type) => serviceTypeToString(type)).toList();
+  ].map((type) => type.apiValue).toList();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    var selectedServiceType = ref.watch(
-      availabilityControllerProvider.select(
-        (value) => value.selectedServiceType,
-      ),
+    final selectedServiceType = ref.watch(
+      availabilityControllerProvider.select((s) => s.selectedServiceType),
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
         Text(
           context.tr(AppStrings.serviceType),
-          style: Theme.of(context).textTheme.displayMedium!,
+          style: AppTextStyle.poppinsMedium16,
         ),
         8.verticalSpace,
         DropDownField(
           enabled: false,
-          items: serviceTypeStringList,
+          items: _serviceTypes,
+          itemLabel: (apiValue) =>
+              ServiceType.fromApiValue(apiValue).labelKey.tr(),
           value: selectedServiceType,
         ),
       ],

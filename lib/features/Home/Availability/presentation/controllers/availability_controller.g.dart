@@ -6,25 +6,67 @@ part of 'availability_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$availabilityControllerHash() =>
-    r'512ef520d7929a4ca4e478270cc6358070a27dfe';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Central booking state: service type, package, shift, dates, week days and
+/// the Packages visits (generated / assigned dates and employees per date).
 
-/// See also [AvailabilityController].
 @ProviderFor(AvailabilityController)
-final availabilityControllerProvider =
-    AutoDisposeNotifierProvider<
-      AvailabilityController,
-      ServiceConfigState
-    >.internal(
-      AvailabilityController.new,
-      name: r'availabilityControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$availabilityControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final availabilityControllerProvider = AvailabilityControllerProvider._();
 
-typedef _$AvailabilityController = AutoDisposeNotifier<ServiceConfigState>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+/// Central booking state: service type, package, shift, dates, week days and
+/// the Packages visits (generated / assigned dates and employees per date).
+final class AvailabilityControllerProvider
+    extends $NotifierProvider<AvailabilityController, ServiceConfigState> {
+  /// Central booking state: service type, package, shift, dates, week days and
+  /// the Packages visits (generated / assigned dates and employees per date).
+  AvailabilityControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'availabilityControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$availabilityControllerHash();
+
+  @$internal
+  @override
+  AvailabilityController create() => AvailabilityController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ServiceConfigState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ServiceConfigState>(value),
+    );
+  }
+}
+
+String _$availabilityControllerHash() =>
+    r'5d2d6c01d344783fde21c30a25aca8da3ff12197';
+
+/// Central booking state: service type, package, shift, dates, week days and
+/// the Packages visits (generated / assigned dates and employees per date).
+
+abstract class _$AvailabilityController extends $Notifier<ServiceConfigState> {
+  ServiceConfigState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ServiceConfigState, ServiceConfigState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ServiceConfigState, ServiceConfigState>,
+              ServiceConfigState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -10,7 +10,9 @@ import 'package:hcs/src/routing/app_router.gr.dart';
 import 'package:hcs/src/shared_widgets/custom_appbar.dart';
 import 'package:hcs/src/shared_widgets/custom_button.dart';
 import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
+/// Registered route that no navigation reaches (kept compiling).
 @RoutePage()
 class DaysSelectionScreen extends ConsumerStatefulWidget {
   const DaysSelectionScreen({super.key});
@@ -25,8 +27,7 @@ class _DaysSelectionScreenState extends ConsumerState<DaysSelectionScreen> {
   void initState() {
     super.initState();
     Future(
-      () =>
-       ref
+      () => ref
           .read(availabilityControllerProvider.notifier)
           .calculateVisitDates(),
     );
@@ -34,148 +35,111 @@ class _DaysSelectionScreenState extends ConsumerState<DaysSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // final availabilityState = ref.watch(availabilityControllerProvider);
-
     return Scaffold(
-      // body: availabilityState.packagesStates == RequestStates.loaded
-      //     ? _buildContent(homeState.homeBlock!)
-      //     : availabilityState.packagesStates == RequestStates.loading
-      //     ? const Center(child: FadeCircleLoadingIndicator())
-      //     : availabilityState.packagesStates == RequestStates.error
-      //     ? AppErrorWidget(
-      //         onTap: () => Future(
-      //           () =>
-      //               ref.read(availabilityControllerProvider.notifier).fetchPackages(),
-      //         ),
-      //       )
-      //     : SizedBox.shrink(),
-      body: _buildContent(context),
       appBar: CustomAppbar(hasBackArrow: true),
-    );
-  }
-
-  Widget _buildContent(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(vertical: 32.h),
-        physics: BouncingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-            Text(
-              context.tr(AppStrings.chooseDays),
-              style: Theme.of(context).textTheme.displayMedium!,
-            ),
-            16.verticalSpace,
-            
-            DaysSelectionChips(),
-
-            Consumer(
-              builder: (context, ref, child) {
-                final firstVisitDate = ref.watch(
-                  availabilityControllerProvider.select(
-                    (value) => value.firstVisitDate,
-                  ),
-                );
-                final lastVisitDate = ref.watch(
-                  availabilityControllerProvider.select(
-                    (value) => value.lastVisitDate,
-                  ),
-                );
-
-                if (firstVisitDate.isNotEmpty && lastVisitDate.isNotEmpty) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      30.verticalSpace,
-                      Text(
-                        context.tr(AppStrings.firstVisitDate),
-                        style: Theme.of(context).textTheme.displayMedium!,
-                      ),
-                      8.verticalSpace,
-                      TextFormField(
-                        controller: TextEditingController(text: firstVisitDate),
-                        enabled: false,
-                        decoration: InputDecoration(
-                          fillColor: AppColors.unSelectedGrey,
-                          filled: true,
-                          hintStyle: Theme.of(context)
-                              .inputDecorationTheme
-                              .hintStyle!
-                              .copyWith(color: AppColors.greyText),
-                        ),
-                      ),
-                      24.verticalSpace,
-                      Text(
-                        context.tr(AppStrings.toDate),
-                        style: Theme.of(context).textTheme.displayMedium!,
-                      ),
-                      8.verticalSpace,
-                      TextFormField(
-                        controller: TextEditingController(text: lastVisitDate),
-                        enabled: false,
-                        decoration: InputDecoration(
-                          fillColor: AppColors.unSelectedGrey,
-                          filled: true,
-                          hintStyle: Theme.of(context)
-                              .inputDecorationTheme
-                              .hintStyle!
-                              .copyWith(color: AppColors.greyText),
-                        ),
-                      ),
-                    ],
-                  );
-                } else {
-                  return SizedBox.shrink();
-                }
-              },
-            ),
-            30.verticalSpace,
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 22.w),
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final selectedDaysState = ref.watch(
-                    availabilityControllerProvider.select(
-                      (value) => value.selectedDays.isEmpty,
-                    ),
-                  );
-
-                  return CustomButton(
-                    title: tr(context: context, AppStrings.checkAvailability),
-                    onPressed: selectedDaysState
-                        ? null
-                        : () {
-                            // context.pushRoute(
-                            //   EmployeesRoute(serviceType: serviceType),
-                            // );
-
-                            context.pushRoute(EmployeesRoute());
-                            // : ref
-                            //       .watch(
-                            //         availabilityControllerProvider.notifier,
-                            //       )
-                            //       .calculateVisitDates();
-                            // if (_formKey.currentState!.validate()) {
-                            // ref
-                            //     .read(authControllerProvider.notifier)
-                            //     .login(
-                            //       LoginParams(
-                            //         email: _emailController.text,
-                            //         pass: _passwordController.text,
-                            //       ),
-                            //     );
-                            // }
-                          },
-                  );
-                },
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(vertical: 32.h),
+          physics: const BouncingScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.tr(AppStrings.chooseDays),
+                style: AppTextStyle.poppinsMedium16,
               ),
-            ),
-          ],
+              16.verticalSpace,
+              const DaysSelectionChips(),
+              const _DaysSelectionScreenVisitDates(),
+              30.verticalSpace,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 22.w),
+                child: const _DaysSelectionScreenButton(),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _DaysSelectionScreenVisitDates extends ConsumerWidget {
+  const _DaysSelectionScreenVisitDates();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final firstVisitDate = ref.watch(
+      availabilityControllerProvider.select((s) => s.firstVisitDate),
+    );
+    final lastVisitDate = ref.watch(
+      availabilityControllerProvider.select((s) => s.lastVisitDate),
+    );
+    if (firstVisitDate.isEmpty || lastVisitDate.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        30.verticalSpace,
+        _ReadOnlyDateField(
+          label: context.tr(AppStrings.firstVisitDate),
+          value: firstVisitDate,
+        ),
+        24.verticalSpace,
+        _ReadOnlyDateField(
+          label: context.tr(AppStrings.toDate),
+          value: lastVisitDate,
+        ),
+      ],
+    );
+  }
+}
+
+class _ReadOnlyDateField extends StatelessWidget {
+  const _ReadOnlyDateField({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyle.poppinsMedium16),
+        8.verticalSpace,
+        TextFormField(
+          key: ValueKey(value),
+          initialValue: value,
+          enabled: false,
+          decoration: InputDecoration(
+            fillColor: AppColors.unSelectedGrey,
+            filled: true,
+            hintStyle: AppTextStyle.instrumentSansRegular14.copyWith(
+              color: AppColors.greyText,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DaysSelectionScreenButton extends ConsumerWidget {
+  const _DaysSelectionScreenButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final noDaysSelected = ref.watch(
+      availabilityControllerProvider.select((s) => s.selectedDays.isEmpty),
+    );
+    return CustomButton(
+      title: tr(context: context, AppStrings.checkAvailability),
+      onPressed: noDaysSelected
+          ? null
+          : () => context.pushRoute(EmployeesRoute()),
     );
   }
 }

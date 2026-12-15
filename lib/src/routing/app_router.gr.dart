@@ -9,6 +9,7 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:auto_route/auto_route.dart' as _i21;
 import 'package:flutter/material.dart' as _i22;
 import 'package:hcs/features/app/intro_screen.dart' as _i9;
@@ -88,6 +89,16 @@ class AppoinmentRouteArgs {
   String toString() {
     return 'AppoinmentRouteArgs{key: $key, serviceOrderID: $serviceOrderID}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! AppoinmentRouteArgs) return false;
+    return key == other.key && serviceOrderID == other.serviceOrderID;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ serviceOrderID.hashCode;
 }
 
 /// generated route for
@@ -125,6 +136,16 @@ class CustomerRouteArgs {
   String toString() {
     return 'CustomerRouteArgs{key: $key, serviceType: $serviceType}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CustomerRouteArgs) return false;
+    return key == other.key && serviceType == other.serviceType;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ serviceType.hashCode;
 }
 
 /// generated route for
@@ -341,6 +362,16 @@ class OrderDetailsRouteArgs {
   String toString() {
     return 'OrderDetailsRouteArgs{key: $key, serviceOrderID: $serviceOrderID}';
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OrderDetailsRouteArgs) return false;
+    return key == other.key && serviceOrderID == other.serviceOrderID;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ serviceOrderID.hashCode;
 }
 
 /// generated route for

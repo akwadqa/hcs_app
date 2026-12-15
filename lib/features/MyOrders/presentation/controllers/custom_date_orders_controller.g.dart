@@ -6,25 +6,68 @@ part of 'custom_date_orders_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$customDateOrdersControllerHash() =>
-    r'e8fbb514e8410f4eb12d2b2cb8b1dca23b3c34c1';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Paginated orders of the "Pick date" tab. Nothing is loaded until a date
+/// is picked.
 
-/// See also [CustomDateOrdersController].
 @ProviderFor(CustomDateOrdersController)
 final customDateOrdersControllerProvider =
-    AutoDisposeAsyncNotifierProvider<
-      CustomDateOrdersController,
-      List<Order>?
-    >.internal(
-      CustomDateOrdersController.new,
-      name: r'customDateOrdersControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$customDateOrdersControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+    CustomDateOrdersControllerProvider._();
 
-typedef _$CustomDateOrdersController = AutoDisposeAsyncNotifier<List<Order>?>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+/// Paginated orders of the "Pick date" tab. Nothing is loaded until a date
+/// is picked.
+final class CustomDateOrdersControllerProvider
+    extends $NotifierProvider<CustomDateOrdersController, OrdersListState> {
+  /// Paginated orders of the "Pick date" tab. Nothing is loaded until a date
+  /// is picked.
+  CustomDateOrdersControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'customDateOrdersControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$customDateOrdersControllerHash();
+
+  @$internal
+  @override
+  CustomDateOrdersController create() => CustomDateOrdersController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrdersListState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrdersListState>(value),
+    );
+  }
+}
+
+String _$customDateOrdersControllerHash() =>
+    r'5f90c638b65463db49ea0a05ee7412d5c728c555';
+
+/// Paginated orders of the "Pick date" tab. Nothing is loaded until a date
+/// is picked.
+
+abstract class _$CustomDateOrdersController extends $Notifier<OrdersListState> {
+  OrdersListState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<OrdersListState, OrdersListState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<OrdersListState, OrdersListState>,
+              OrdersListState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

@@ -1,7 +1,8 @@
-// lib/features/Home/DeepClean/presentation/widgets/date_picker_field.dart
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hcs/features/Home/deep_clean/presentation/utils/deep_clean_strings.dart';
+import 'package:hcs/src/theme/app_colors.dart';
 
 class DatePickerField extends StatelessWidget {
   final DateTime? selectedDate;
@@ -13,22 +14,27 @@ class DatePickerField extends StatelessWidget {
     required this.onDateSelected,
   });
 
+  static const String _displayPattern = 'dd/MM/yyyy';
+  static const Duration _selectableRange = Duration(days: 365);
+
   @override
   Widget build(BuildContext context) {
+    final selectedDate = this.selectedDate;
     return InkWell(
       onTap: () async {
+        final now = DateTime.now();
         final picked = await showDatePicker(
           context: context,
-          initialDate: selectedDate ?? DateTime.now(),
-          firstDate: DateTime.now(),
-          lastDate: DateTime.now().add(const Duration(days: 365)),
+          initialDate: selectedDate ?? now,
+          firstDate: now,
+          lastDate: now.add(_selectableRange),
         );
         if (picked != null) onDateSelected(picked);
       },
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
@@ -36,12 +42,11 @@ class DatePickerField extends StatelessWidget {
             Expanded(
               child: Text(
                 selectedDate != null
-                    ? DateFormat('dd/MM/yyyy').format(selectedDate!)
-                    : 'Select date',
+                    ? DateFormat(_displayPattern).format(selectedDate)
+                    : DeepCleanStrings.selectDate.tr(),
               ),
             ),
-            Icon(Icons.calendar_today,
-                color: Theme.of(context).primaryColor, size: 20.sp),
+            Icon(Icons.calendar_today, color: AppColors.primary, size: 20.sp),
           ],
         ),
       ),

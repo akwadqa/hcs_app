@@ -1,32 +1,12 @@
-import 'package:equatable/equatable.dart';
-import 'package:hcs/src/enums/request_state.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class SubmitServiceState extends Equatable {
-  //SubmitService
-  final RequestStates submitServiceStates;
-  final String? submitServiceMessage;
+part 'submit_service_state.freezed.dart';
 
-  const SubmitServiceState({
-    //SubmitService
-    this.submitServiceStates = RequestStates.init,
-    this.submitServiceMessage = '',
-  });
-  SubmitServiceState copyWith({
-    //SubmitService
-    RequestStates? submitServiceStates,
-    String? submitServiceMessage,
-  }) {
-    return SubmitServiceState(
-      //SubmitService
-      submitServiceStates: submitServiceStates ?? this.submitServiceStates,
-      submitServiceMessage: submitServiceMessage ?? this.submitServiceMessage,
-    );
-  }
-
-  @override
-  List<Object?> get props => [
-    //SubmitService
-    submitServiceStates,
-    submitServiceMessage,
-  ];
+@freezed
+abstract class SubmitServiceState with _$SubmitServiceState {
+  const factory SubmitServiceState({
+    /// `AsyncData(null)` = idle or submitted successfully.
+    @Default(AsyncData(null)) AsyncValue<void> submit,
+  }) = _SubmitServiceState;
 }

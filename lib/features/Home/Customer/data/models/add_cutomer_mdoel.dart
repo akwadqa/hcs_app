@@ -1,32 +1,31 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:hcs/features/Home/Customer/data/models/customer_area.dart';
+import 'package:hcs/features/Home/Customer/data/models/customer_type.dart';
 
-class AddCustomerParams extends Equatable {
-  final String? customerType;
-  final String? customerName;
-  final String? customerQid;
-  final String? customerPhone;
-  final String? customerArea;
-  final String? customerZone;
-  final String? customerLocation;
+part 'add_cutomer_mdoel.freezed.dart';
 
-  const AddCustomerParams({
-    required this.customerType,
-    required this.customerName,
-    required this.customerQid,
-    required this.customerPhone,
-    required this.customerArea,
-    required this.customerZone,
-    required this.customerLocation,
-  });
+@freezed
+abstract class AddCustomerParams with _$AddCustomerParams {
+  const AddCustomerParams._();
 
-  @override
-  List<Object?> get props => [
-    customerType,
-    customerName,
-    customerQid,
-    customerPhone,
-    customerArea,
-    customerZone,
-    customerLocation,
-  ];
+  const factory AddCustomerParams({
+    required CustomerType customerType,
+    required String customerName,
+    required String customerQid,
+    required String customerPhone,
+    required CustomerArea? customerArea,
+    required String customerZone,
+    required String customerLocation,
+  }) = _AddCustomerParams;
+
+  /// Form fields of `customer.customer`.
+  Map<String, dynamic> toFormMap() => {
+    'customer_type': customerType.apiValue,
+    'customer_name': customerName,
+    'customer_qid': customerQid,
+    'customer_phone': customerPhone,
+    'zone': customerZone,
+    'location': customerArea?.apiValue,
+    'location_url': customerLocation,
+  };
 }

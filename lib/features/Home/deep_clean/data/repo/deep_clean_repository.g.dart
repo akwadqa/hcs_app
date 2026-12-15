@@ -6,24 +6,53 @@ part of 'deep_clean_repository.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$deepCleanRepositoryHash() =>
-    r'30ea56678bbb693de0012f43834eba4dee23e030';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [deepCleanRepository].
 @ProviderFor(deepCleanRepository)
-final deepCleanRepositoryProvider =
-    AutoDisposeProvider<DeepCleanRepository>.internal(
-      deepCleanRepository,
-      name: r'deepCleanRepositoryProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$deepCleanRepositoryHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final deepCleanRepositoryProvider = DeepCleanRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef DeepCleanRepositoryRef = AutoDisposeProviderRef<DeepCleanRepository>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class DeepCleanRepositoryProvider
+    extends
+        $FunctionalProvider<
+          DeepCleanRepository,
+          DeepCleanRepository,
+          DeepCleanRepository
+        >
+    with $Provider<DeepCleanRepository> {
+  DeepCleanRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'deepCleanRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$deepCleanRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<DeepCleanRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  DeepCleanRepository create(Ref ref) {
+    return deepCleanRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DeepCleanRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DeepCleanRepository>(value),
+    );
+  }
+}
+
+String _$deepCleanRepositoryHash() =>
+    r'b0a282096753d18893c4759d8e36d2560b7f10c9';

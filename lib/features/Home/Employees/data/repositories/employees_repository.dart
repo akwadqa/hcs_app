@@ -1,46 +1,32 @@
-// home_repository.dart
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hcs/features/Home/Employees/data/datasources/employees_remote_datasource.dart';
 import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
 import 'package:hcs/features/Home/Employees/data/models/get_employees_params.dart';
-import 'package:hcs/src/constants/api_constance.dart';
+import 'package:hcs/src/constants/Api/api_response.dart';
+import 'package:hcs/src/network/exception/dio_exceptions.dart';
 import 'package:hcs/src/network/services/dio_client.dart';
-import 'package:hcs/src/network/services/network_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'employees_repository.g.dart';
 
 @Riverpod(keepAlive: true)
-EmployeesRepository employeesRepository(Ref ref) =>
-    EmployeesRepository(ref.watch(networkServiceProvider()));
+EmployeesRepository employeesRepository(Ref ref) => EmployeesRepository(
+  EmployeesRemoteDatasource(ref.watch(networkServiceProvider)),
+);
 
 class EmployeesRepository {
-  final NetworkService _networkService;
+  EmployeesRepository(this._remoteDatasource);
 
-  EmployeesRepository(this._networkService);
+  final EmployeesRemoteDatasource _remoteDatasource;
 
-  Future<Employees> getEmployees({
+  static const String _getEmployeesError = 'Failed to Get Employees';
+
+  Future<ApiResponse<List<Employee>>> getEmployees({
     required GetEmployeesParams getEmployeesParams,
   }) async {
-    final response = await _networkService.get(
-      ApiConstance.getEmployees(
-        serviceType: getEmployeesParams.serviceType,
-        date: getEmployeesParams.date,
-        shift: getEmployeesParams.shift,
-        serviceCategory: getEmployeesParams.serviceCategory,
-        days: getEmployeesParams.days,
-        employeeName: getEmployeesParams.employeeName,
-        overTimeHours: getEmployeesParams.overtimeHours,
-        page: getEmployeesParams.page.toString(),
-      ),
-    );
-    // final data = json.encode(response.data);
-
-    if (response.statusCode == 200) {
-      // final jsonString = json.encode(response.data);
-      return Employees.fromJson(response.data);
-    } else {
-      throw Exception(response.message ?? 'Failed to Get Employees');
+    final result = await _remoteDatasource.getEmployees(getEmployeesParams);
+    if (!result.hasSucceeded) {
+      throw AppException(result.message ?? _getEmployeesError);
     }
+    return result;
   }
 }

@@ -1,45 +1,42 @@
-import 'dart:convert';
+import 'package:hcs/src/constants/services_urls.dart';
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:hcs/src/constants/api/dotenv_keys.dart';
+/// Every backend URL. Built from `BASE_URL` (loaded from `.env` at startup)
+/// and the Frappe app module `highclass.api.*`.
+abstract class ApiConstance {
+  static const String baseDomain = 'highclass';
+  static const String baseImageUrl = 'https://$baseDomain.akwad.qa/';
 
-class ApiConstance {
-  // Loaded from .env file after app starts
-  static String baseUrl = dotenv.get(DotenvKeys.baseUrl);
-  static String baseDomain = 'highclass';
-  static String baseImageUrl = 'https://$baseDomain.akwad.qa/';
+  static const int customersPageSize = 100;
+  static const int employeesPageSize = 10;
+  static const int driversPageSize = 25;
+  static const int appointmentsPageSize = 10;
 
-  // Initialize constants from .env
-  static void init() {
-    baseUrl = dotenv.get(DotenvKeys.baseUrl);
-    baseImageUrl = 'https://$baseDomain.akwad.qa/';
-  }
+  static String get baseUrl => ServicesUrls.baseUrl;
+  static String get _api => '$baseUrl/$baseDomain.api';
 
-  ////////////////// *  Login   /////////////////////
-  static  String loginPath = '$baseUrl/$baseDomain.api.authentication.login';
+  // Auth
+  static String get loginPath => '$_api.authentication.login';
   static String forgotPassword(String email) =>
       '$baseUrl/frappe.core.doctype.user.user.reset_password?user=$email';
-  static  String getVersion = '$baseUrl/highclass.api.api.app_version';
+  static String get getVersion => '$_api.api.app_version';
 
-  ////////////////// *  Customers   /////////////////////
-  ///
+  // Customers
   static String getCustomerBalance({required String customerId}) =>
-      '$baseUrl/$baseDomain.api.customer.get_customer_balances?customer=$customerId';
+      '$_api.customer.get_customer_balances?customer=$customerId';
   static String getCustomers({
     required String page,
     required String customerName,
   }) =>
-      '$baseUrl/$baseDomain.api.customer.customers?page=$page&limit=100&search=$customerName';
-  static String addCustomers = '$baseUrl/$baseDomain.api.customer.customer';
+      '$_api.customer.customers?page=$page&limit=$customersPageSize&search=$customerName';
+  static String get addCustomers => '$_api.customer.customer';
 
-  ////////////////// *  Availabillty   /////////////////////
-  static String getPackages = '$baseUrl/$baseDomain.api.service_type.service_types';
+  // Availability
+  static String get getPackages => '$_api.service_type.service_types';
 
-  //////////////////* Report //////////////////////////
-  static String getReport = '$baseUrl/$baseDomain.api.service_order.service_orders';
+  // Report
+  static String get getReport => '$_api.service_order.service_orders';
 
-  ////////////////// *  Employees   /////////////////////
-
+  // Employees
   static String getEmployees({
     required String serviceType,
     required String date,
@@ -50,78 +47,49 @@ class ApiConstance {
     String? overTimeHours,
     required String page,
   }) {
-    // return 'https://highclass.akwad.qa/api/method/highclass.api.employee.employees?service_type=Flexible – 8 visits/month&date=2025-06-28&shift=Full Day&designation=&service_category=Company&days=["monday", "wednesday"]&page=1&limit=10';
-    final Map<String, String> queryParams = {
+    final queryParams = <String, String>{
       'service_type': serviceType,
       'date': date,
       'shift': shift,
-      if (overTimeHours != null) "overtime_hours": overTimeHours,
-      // 'designation': '',
+      'overtime_hours': ?overTimeHours,
       'page': page,
-      'limit': '10',
+      'limit': '$employeesPageSize',
     };
-
     if (serviceCategory != null &&
         serviceCategory.isNotEmpty &&
         overTimeHours == null) {
       queryParams['service_category'] = serviceCategory;
     }
-
     if (days.isNotEmpty) {
-      queryParams['days'] = days.isEmpty ? '' : '$days';
+      queryParams['days'] = '$days';
     }
-
     if (employeeName != null && employeeName.isNotEmpty) {
       queryParams['employee_name'] = employeeName;
     }
-
-    final uri = Uri.parse(
-      '$baseUrl/$baseDomain.api.employee.employees',
-    ).replace(queryParameters: queryParams);
-
-    // print('Request URL: $uri');
-
-    return uri.toString();
+    return Uri.parse(
+      '$_api.employee.employees',
+    ).replace(queryParameters: queryParams).toString();
   }
 
-  ////////////////// *  Drivers   /////////////////////
+  // Drivers & discounts
   static String getDrivers(String page) =>
-      '$baseUrl/$baseDomain.api.driver.drivers?page=$page&limit=25';
+      '$_api.driver.drivers?page=$page&limit=$driversPageSize';
+  static String getDiscoutType() => '$_api.discount_type.discount_types';
 
-  static String getDiscoutType() =>
-      '$baseUrl/$baseDomain.api.discount_type.discount_types';
-  ////////////////// *  SubmitService   /////////////////////
-  static String submitService() =>
-      '$baseUrl/$baseDomain.api.service_order.create_service_order';
+  // Submit service
+  static String submitService() => '$_api.service_order.create_service_order';
 
-  //////////////////! *  MyOrders Services   /////////////////////
-  static String myServicesOrders() =>
-      '$baseUrl/$baseDomain.api.service_order.service_orders';
-  // static String myServicesOrders({
-  //   required String page,
-  //   required String status,
-  //   required String orderSearched,
-  // }) =>
-  //     '$baseUrl/$baseDomain.api.service_order.service_orders?page=$page&limit=10&status=$status&search=$orderSearched&action=supervisor';
-
-  // static String getServiceOrderDetails({required String serviceOrderId}) =>
-  //     '$baseUrl/$baseDomain.api.service_order.service_order_details?service_order_id=$serviceOrderId';
-
+  // My orders
+  static String myServicesOrders() => '$_api.service_order.service_orders';
   static String getServiceOrderDetails() =>
-      '$baseUrl/$baseDomain.api.service_order.service_order_details';
-
-  //? This for appointment :
+      '$_api.service_order.service_order_details';
   static String appontmentsLogs() =>
-      '$baseUrl/$baseDomain.api.staff_appointment_log.staff_appointment_logs?limit=10';
+      '$_api.staff_appointment_log.staff_appointment_logs?limit=$appointmentsPageSize';
+  static String orderCancelltion() => '$_api.service_order.cancel_service_order';
 
-  static String orderCancelltion() =>
-      '$baseUrl/$baseDomain.api.service_order.cancel_service_order';
+  // Deep clean & maintenance
   static String getServiceItems({required String serviceType}) =>
-      '$baseUrl/$baseDomain.api.service_type.service_items?service_type=$serviceType';
-  ////////////////// *  DeepClean   /////////////////////
-  static String getDeepCleanServices() =>
-      '$baseUrl/$baseDomain.api.service_type.service_items';
-
-  static String createDeepCleanOrder() =>
-      '$baseUrl/$baseDomain.api.deep_clean.create_order';
+      '$_api.service_type.service_items?service_type=$serviceType';
+  static String getDeepCleanServices() => '$_api.service_type.service_items';
+  static String createDeepCleanOrder() => '$_api.deep_clean.create_order';
 }

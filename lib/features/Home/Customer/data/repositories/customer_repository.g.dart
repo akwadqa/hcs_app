@@ -6,23 +6,53 @@ part of 'customer_repository.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$customerRepositoryHash() =>
-    r'2925f575c1733c01590bc306e398f7a8f7975d1b';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [customerRepository].
 @ProviderFor(customerRepository)
-final customerRepositoryProvider = Provider<CustomerRepository>.internal(
-  customerRepository,
-  name: r'customerRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$customerRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final customerRepositoryProvider = CustomerRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef CustomerRepositoryRef = ProviderRef<CustomerRepository>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class CustomerRepositoryProvider
+    extends
+        $FunctionalProvider<
+          CustomerRepository,
+          CustomerRepository,
+          CustomerRepository
+        >
+    with $Provider<CustomerRepository> {
+  CustomerRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'customerRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$customerRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<CustomerRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  CustomerRepository create(Ref ref) {
+    return customerRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CustomerRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CustomerRepository>(value),
+    );
+  }
+}
+
+String _$customerRepositoryHash() =>
+    r'd95d80186d8e1e86eaa75fb3549fa5a9ec5c4f41';

@@ -6,24 +6,53 @@ part of 'submit_servcie_repo.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$submitServiceRepositoryHash() =>
-    r'6e82aa2bc18c726b92293a8c9a9614c97fc8206c';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [submitServiceRepository].
 @ProviderFor(submitServiceRepository)
-final submitServiceRepositoryProvider =
-    Provider<SubmitServiceRepository>.internal(
-      submitServiceRepository,
-      name: r'submitServiceRepositoryProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$submitServiceRepositoryHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final submitServiceRepositoryProvider = SubmitServiceRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef SubmitServiceRepositoryRef = ProviderRef<SubmitServiceRepository>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class SubmitServiceRepositoryProvider
+    extends
+        $FunctionalProvider<
+          SubmitServiceRepository,
+          SubmitServiceRepository,
+          SubmitServiceRepository
+        >
+    with $Provider<SubmitServiceRepository> {
+  SubmitServiceRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'submitServiceRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$submitServiceRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<SubmitServiceRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  SubmitServiceRepository create(Ref ref) {
+    return submitServiceRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubmitServiceRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubmitServiceRepository>(value),
+    );
+  }
+}
+
+String _$submitServiceRepositoryHash() =>
+    r'd9b4c3cfad054738b0c3e83a8cfe4e7847be88be';

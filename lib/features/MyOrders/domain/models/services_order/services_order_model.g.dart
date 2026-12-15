@@ -24,9 +24,22 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   status: json['status'] as String?,
   postingDate: json['posting_date'] as String?,
   serviceType: json['service_type'] as String?,
+  methodOfPayment: json['method_of_payment'] as String?,
   totalNetAmount: (json['total_net_amount'] as num?)?.toInt(),
   outstandingAmount: (json['outstanding_amount'] as num?)?.toInt(),
   receivedAmount: (json['received_amount'] as num?)?.toInt(),
+  supervisorName: json['supervisor_name'] as String?,
+  customerName: json['customer_name'] as String?,
+  customerPhone: json['customer_phone'] as String?,
+  numberOfCleaners: (json['number_of_cleaners'] as num?)?.toInt(),
+  cleaners:
+      (json['cleaners'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  totalNumberOfVisits: json['total_number_of_visits'] as String?,
+  visitNumber: json['visit_number'] as String?,
+  serviceShift: json['service_shift'] as String?,
+  location: json['location'] as String?,
+  locationUrl: json['location_url'] as String?,
 );
 
 Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
@@ -34,9 +47,20 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'status': instance.status,
   'posting_date': instance.postingDate,
   'service_type': instance.serviceType,
+  'method_of_payment': instance.methodOfPayment,
   'total_net_amount': instance.totalNetAmount,
   'outstanding_amount': instance.outstandingAmount,
   'received_amount': instance.receivedAmount,
+  'supervisor_name': instance.supervisorName,
+  'customer_name': instance.customerName,
+  'customer_phone': instance.customerPhone,
+  'number_of_cleaners': instance.numberOfCleaners,
+  'cleaners': instance.cleaners,
+  'total_number_of_visits': instance.totalNumberOfVisits,
+  'visit_number': instance.visitNumber,
+  'service_shift': instance.serviceShift,
+  'location': instance.location,
+  'location_url': instance.locationUrl,
 };
 
 _Totals _$TotalsFromJson(Map<String, dynamic> json) => _Totals(

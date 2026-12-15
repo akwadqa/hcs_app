@@ -69,7 +69,8 @@ abstract class Driver with _$Driver {
   const factory Driver({
     @JsonKey(name: "driver_id") required String? driverId,
     @JsonKey(name: "driver_name") required String? driverName,
-    @JsonKey(name: "current_driver_status") required String? currentDriverStatus,
+    @JsonKey(name: "current_driver_status")
+    required String? currentDriverStatus,
     @JsonKey(name: "driver_status") required List<DriverStatus>? driverStatus,
   }) = _Driver;
 

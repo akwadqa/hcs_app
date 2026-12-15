@@ -6,8 +6,8 @@ part of 'appoitnment_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-AppointmentModel _$AppointmentModelFromJson(Map<String, dynamic> json) =>
-    AppointmentModel(
+_AppointmentModel _$AppointmentModelFromJson(Map<String, dynamic> json) =>
+    _AppointmentModel(
       statusCode: (json['status_code'] as num).toInt(),
       error: (json['error'] as num).toInt(),
       message: json['message'] as String,
@@ -19,7 +19,7 @@ AppointmentModel _$AppointmentModelFromJson(Map<String, dynamic> json) =>
           .toList(),
     );
 
-Map<String, dynamic> _$AppointmentModelToJson(AppointmentModel instance) =>
+Map<String, dynamic> _$AppointmentModelToJson(_AppointmentModel instance) =>
     <String, dynamic>{
       'status_code': instance.statusCode,
       'error': instance.error,
@@ -28,7 +28,7 @@ Map<String, dynamic> _$AppointmentModelToJson(AppointmentModel instance) =>
       'data': instance.data,
     };
 
-Appointment _$AppointmentFromJson(Map<String, dynamic> json) => Appointment(
+_Appointment _$AppointmentFromJson(Map<String, dynamic> json) => _Appointment(
   logId: json['log_id'] as String,
   employee: json['employee'] as String,
   date: json['date'] as String,
@@ -37,11 +37,11 @@ Appointment _$AppointmentFromJson(Map<String, dynamic> json) => Appointment(
   driverStatus: json['driver_status'] as String?,
   logStatus: json['log_status'] as String,
   creation: json['creation'] as String?,
-  supervisorName: json['supervisor_name'] as String?,
   employeeName: json['employee_name'] as String,
+  supervisorName: json['supervisor_name'] as String?,
 );
 
-Map<String, dynamic> _$AppointmentToJson(Appointment instance) =>
+Map<String, dynamic> _$AppointmentToJson(_Appointment instance) =>
     <String, dynamic>{
       'log_id': instance.logId,
       'employee': instance.employee,
@@ -55,14 +55,14 @@ Map<String, dynamic> _$AppointmentToJson(Appointment instance) =>
       'supervisor_name': instance.supervisorName,
     };
 
-Pagination _$PaginationFromJson(Map<String, dynamic> json) => Pagination(
+_Pagination _$PaginationFromJson(Map<String, dynamic> json) => _Pagination(
   page: (json['page'] as num).toInt(),
   limit: (json['limit'] as num).toInt(),
   totalItems: (json['total_items'] as num).toInt(),
   totalPages: (json['total_pages'] as num).toInt(),
 );
 
-Map<String, dynamic> _$PaginationToJson(Pagination instance) =>
+Map<String, dynamic> _$PaginationToJson(_Pagination instance) =>
     <String, dynamic>{
       'page': instance.page,
       'limit': instance.limit,

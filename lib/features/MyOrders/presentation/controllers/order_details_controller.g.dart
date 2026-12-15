@@ -6,25 +6,58 @@ part of 'order_details_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$orderDetailsControllerHash() =>
-    r'67da1c3106ba91668183c85bd3f078474cbb810f';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [OrderDetailsController].
 @ProviderFor(OrderDetailsController)
-final orderDetailsControllerProvider =
-    AutoDisposeAsyncNotifierProvider<
-      OrderDetailsController,
-      OrderDetails?
-    >.internal(
-      OrderDetailsController.new,
-      name: r'orderDetailsControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$orderDetailsControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final orderDetailsControllerProvider = OrderDetailsControllerProvider._();
 
-typedef _$OrderDetailsController = AutoDisposeAsyncNotifier<OrderDetails?>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class OrderDetailsControllerProvider
+    extends $NotifierProvider<OrderDetailsController, OrderDetailsState> {
+  OrderDetailsControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'orderDetailsControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$orderDetailsControllerHash();
+
+  @$internal
+  @override
+  OrderDetailsController create() => OrderDetailsController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrderDetailsState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrderDetailsState>(value),
+    );
+  }
+}
+
+String _$orderDetailsControllerHash() =>
+    r'1186f73f444271c85b95acc5913fbfe743f1a5e6';
+
+abstract class _$OrderDetailsController extends $Notifier<OrderDetailsState> {
+  OrderDetailsState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<OrderDetailsState, OrderDetailsState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<OrderDetailsState, OrderDetailsState>,
+              OrderDetailsState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

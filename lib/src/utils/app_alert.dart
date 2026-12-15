@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/src/shared_widgets/custom_button_widget.dart';
 import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class AppAlert {
   static Future<dynamic> showGlobalDialog({
@@ -30,7 +31,7 @@ class AppAlert {
             children: [
               Text(
                 title,
-                style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                style: AppTextStyle.poppinsMedium16.copyWith(
                   color: AppColors.primary,
                 ),
               ),
@@ -43,7 +44,7 @@ class AppAlert {
                 text: '',
                 content: Text(
                   isLogout ? context.tr('yes') : context.tr('yesDelete'),
-                  style:Theme.of(context).textTheme.displayMedium?.copyWith(
+                  style:AppTextStyle.poppinsMedium16.copyWith(
                     color: AppColors.white,
                   ),
                 ),
@@ -59,7 +60,7 @@ class AppAlert {
                 text: '',
                 content: Text(
                   context.tr('cancel'),
-                  style: Theme.of(context).textTheme.displayMedium?.copyWith(
+                  style: AppTextStyle.poppinsMedium16.copyWith(
                     color: AppColors.primary,
                   ),
                 ),
@@ -94,7 +95,7 @@ class AppAlert {
       context: context,
       useRootNavigator: useRootNavigator,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.3),
+      barrierColor: AppColors.black.withValues(alpha: 0.3),
       transitionDuration: const Duration(milliseconds: 150),
       pageBuilder: (ctx, animation, secondaryAnimation) {
         return PopScope(
@@ -162,7 +163,7 @@ class _MailPulseAnimationState extends State<MailPulseAnimation>
                 borderRadius: BorderRadius.circular(12),
               ),
               alignment: Alignment.center,
-              child: const Icon(Icons.mail, color: Colors.white, size: 40),
+              child: const Icon(Icons.mail, color: AppColors.white, size: 40),
             ),
           ),
         );

@@ -1,127 +1,55 @@
-import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hcs/features/Home/Availability/data/models/packages_model.dart';
-import 'package:hcs/src/enums/request_state.dart';
+import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
+import 'package:hcs/src/enums/service_type.dart';
 
-import '../../../Employees/data/models/employees_model.dart';
+part 'service_config_state.freezed.dart';
 
-class ServiceConfigState extends Equatable {
-  final String? selectedServiceType;
-  final String selectedShiftType;
-  final bool isPartTime;
-  final PackagesData? selectedPackage;
-  final String selectedDate;
-  final List<PackagesData> packages;
-  final RequestStates packagesStates;
-  final String? packagesMessage;
-  final List<String> selectedDays; // New field
-  final List<String> submitOrderSelectedDays; // New field
-  final String firstVisitDate;
-  final String lastVisitDate;
-  final List<DateTime>? generatedDates;
-  final String? selectedPartTimeShift;
+/// `ShiftType.morning.apiValue` (annotations need a constant).
+const String _defaultShift = 'Morning Shift';
 
-  final List<DateTime>? assignedDates; // already reserved (locked) dates
-  final Map<String, List<Employee>>?
-  assignedEmployeesPerDate; // key: 'yyyy-MM-dd'
-  final Map<String, String>?
-  assignedShiftPerDate; // key: 'yyyy-MM-dd' -> shift string
-  final Map<String, String>?
-  assignedServiceCategory; // key: 'yyyy-MM-dd' -> shift string
-  final int? remainingVisits;
+@freezed
+abstract class ServiceConfigState with _$ServiceConfigState {
+  const ServiceConfigState._();
 
-
-  final DateTime? selectedVisitDate;
-
-  const ServiceConfigState({
-    this.selectedServiceType,
-    this.selectedShiftType = 'Morning Shift',
-    this.selectedPackage,
-    this.selectedDate = '',
-    this.packages = const [],
-    this.isPartTime = false,
-    this.packagesStates = RequestStates.init,
-    this.packagesMessage = '',
-    this.selectedDays = const [],
-    this.submitOrderSelectedDays = const [],
-    this.firstVisitDate = '',
-    this.lastVisitDate = '',
-    this.selectedPartTimeShift = '',
-    this.generatedDates,
-    this.assignedDates,
-    this.assignedEmployeesPerDate,
-    this.assignedShiftPerDate,
-    this.remainingVisits,
-    this.selectedVisitDate,
-    this.assignedServiceCategory,
-  });
-
-  ServiceConfigState copyWith({
+  const factory ServiceConfigState({
     String? selectedServiceType,
-    String? selectedShiftType,
+    @Default(_defaultShift) String selectedShiftType,
+    @Default(false) bool isPartTime,
     PackagesData? selectedPackage,
-    bool? isPartTime,
-    String? selectedDate,
-    List<PackagesData>? packages,
+
+    /// `yyyy-MM-dd`.
+    @Default('') String selectedDate,
+    @Default([]) List<PackagesData> packages,
+
+    /// Status of the last `fetchPackages` call.
+    @Default(AsyncLoading()) AsyncValue<void> packagesRequest,
+
+    /// Lowercase English week day names, as sent to the API.
+    @Default([]) List<String> selectedDays,
+    @Default([]) List<String> submitOrderSelectedDays,
+    @Default('') String firstVisitDate,
+    @Default('') String lastVisitDate,
     List<DateTime>? generatedDates,
-    RequestStates? packagesStates,
-    String? packagesMessage,
-    List<String>? selectedDays,
-    List<String>? submitOrderSelectedDays,
-    String? firstVisitDate,
-    String? lastVisitDate,
-    String? selectedPartTimeShift,
-    int? remainingVisits,
+    @Default('') String? selectedPartTimeShift,
+
+    /// Dates already locked with employees.
     List<DateTime>? assignedDates,
+
+    /// Keys are `yyyy-MM-dd`.
     Map<String, List<Employee>>? assignedEmployeesPerDate,
     Map<String, String>? assignedShiftPerDate,
     Map<String, String>? assignedServiceCategory,
+    int? remainingVisits,
     DateTime? selectedVisitDate,
-  }) {
-    return ServiceConfigState(
-      selectedServiceType: selectedServiceType ?? this.selectedServiceType,
-      selectedShiftType: selectedShiftType ?? this.selectedShiftType,
-      selectedPackage: selectedPackage ?? this.selectedPackage,
-      selectedDate: selectedDate ?? this.selectedDate,
-      packages: packages ?? this.packages,
-      isPartTime: isPartTime ?? this.isPartTime,
-      packagesStates: packagesStates ?? this.packagesStates,
-      packagesMessage: packagesMessage ?? this.packagesMessage,
-      selectedDays: selectedDays ?? this.selectedDays,
-      submitOrderSelectedDays: submitOrderSelectedDays ?? this.submitOrderSelectedDays,
-      firstVisitDate: firstVisitDate ?? this.firstVisitDate,
-      lastVisitDate: lastVisitDate ?? this.lastVisitDate,
-      generatedDates: generatedDates ?? this.generatedDates,
-      selectedPartTimeShift:
-          selectedPartTimeShift ?? this.selectedPartTimeShift,
-      assignedDates: assignedDates ?? this.assignedDates,
-      assignedEmployeesPerDate:
-          assignedEmployeesPerDate ?? this.assignedEmployeesPerDate,
-      assignedShiftPerDate: assignedShiftPerDate ?? this.assignedShiftPerDate,
-      remainingVisits: remainingVisits ?? this.remainingVisits,
-      selectedVisitDate: selectedVisitDate ?? this.selectedVisitDate,
-      assignedServiceCategory: assignedServiceCategory ?? this.assignedServiceCategory,
-    );
-  }
+  }) = _ServiceConfigState;
 
-  @override
-  List<Object?> get props => [
-    selectedServiceType,
-    selectedShiftType,
-    selectedPackage,
-    selectedDate,
-    packages,
-    packagesStates,
-    selectedDays,
-    submitOrderSelectedDays,
-    firstVisitDate,
-    lastVisitDate,
-    generatedDates,
-    selectedPartTimeShift,
-    assignedDates,
-    assignedEmployeesPerDate,
-    assignedShiftPerDate,
-    remainingVisits,
-    selectedVisitDate,
-    assignedServiceCategory,
-  ];
+  /// On Call (backend `Daily`) flow; `false` only for Packages.
+  bool get isDailyService =>
+      selectedPackage?.id == PackageIds.daily ||
+      ServiceType.fromApiValue(
+            selectedServiceType ?? ServiceType.onCall.apiValue,
+          ) !=
+          ServiceType.packages;
 }

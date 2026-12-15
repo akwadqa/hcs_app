@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hcs/src/theme/app_colors.dart';
 
 class CustomDropdown<T> extends StatelessWidget {
   final String hint;
@@ -20,7 +21,7 @@ class CustomDropdown<T> extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: DropdownButtonHideUnderline(

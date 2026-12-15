@@ -1,64 +1,63 @@
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:hcs/features/MyOrders/data/repositories/myorders_repository.dart';
 import 'package:hcs/features/MyOrders/domain/models/appointment/appoitnment_model.dart';
+import 'package:hcs/features/MyOrders/presentation/controllers/appointment_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'appointment_controller.g.dart';
 
+/// Paginated staff appointment logs of one order.
 @riverpod
 class AppointmentController extends _$AppointmentController {
   @override
-  FutureOr<List<Appointment>> build() async => [];
+  AppointmentState build() => const AppointmentState();
 
-  List<Appointment> _appointmentsList = [];
+  List<Appointment> _appointmentsList = const [];
   int _currentPage = 1;
   int _totalPages = 1;
-  // inside MyOrdersController
+  int _latestAppointmentsRequest = 0;
 
   Future<List<Appointment>?> fetchAppontments({
     bool showLoading = true,
     required int page,
     required String serviceOrderID,
-    String? orderShared,
   }) async {
+    final requestId = ++_latestAppointmentsRequest;
+    bool isOutdated() =>
+        !ref.mounted || requestId != _latestAppointmentsRequest;
+    final repo = ref.read(myOrdersRepositoryProvider);
+    if (showLoading) {
+      state = state.copyWith(appointments: const AsyncLoading());
+    }
+
     try {
-      if (showLoading) state = AsyncLoading();
-      final repo = ref.watch(myOrdersRepositoryProvider);
       final response = await repo.getAppontments(
         page: page,
         orderId: serviceOrderID,
       );
-      _currentPage = response.pagination?.page ?? _currentPage;
-      _totalPages = response.pagination?.totalPages ?? _totalPages;
+      if (isOutdated()) return null;
 
-      if (response.data == null) {
-        throw Exception('Failed to fetch orders');
-      }
-
-      if (page == 1) {
-        _appointmentsList = List.from(response.data ?? []);
-      } else {
-        // _acceptList.addAll([..._acceptList , ...response.data!.orders!]);
-        _appointmentsList.addAll(List.from(response.data) ?? []);
-      }
-      state = AsyncData(_appointmentsList);
+      _currentPage = response.pagination.page;
+      _totalPages = response.pagination.totalPages;
+      _appointmentsList = page == 1
+          ? response.data
+          : [..._appointmentsList, ...response.data];
+      state = state.copyWith(appointments: AsyncData(_appointmentsList));
       return _appointmentsList;
     } catch (e, st) {
-      state = AsyncError(e, st);
+      if (isOutdated()) return null;
+      state = state.copyWith(appointments: AsyncError(e, st));
       return null;
     }
   }
 
   Future<bool> onLoadMoreApprovedOrders(String serviceOrderID) async {
     if (_currentPage >= _totalPages) return false;
-    final nextPage = _currentPage + 1;
+
     final result = await fetchAppontments(
       showLoading: false,
-      page: nextPage,
+      page: _currentPage + 1,
       serviceOrderID: serviceOrderID,
     );
-
     return result?.isNotEmpty ?? false;
   }
 }

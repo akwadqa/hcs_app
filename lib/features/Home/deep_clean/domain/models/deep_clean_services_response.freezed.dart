@@ -1,7 +1,6 @@
-// dart format width=80
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'deep_clean_services_response.dart';
@@ -10,6 +9,7 @@ part of 'deep_clean_services_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -29,16 +29,21 @@ $DeepCleanServicesResponseCopyWith<DeepCleanServicesResponse> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeepCleanServicesResponse&&const DeepCollectionEquality().equals(other.data, data));
+  final _this = this as DeepCleanServicesResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeepCleanServicesResponse&&const DeepCollectionEquality().equals(other.data, _this.data));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(data));
+int get hashCode {
+  final _this = this as DeepCleanServicesResponse;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.data));
+}
 
 @override
 String toString() {
-  return 'DeepCleanServicesResponse(data: $data)';
+  final _this = this as DeepCleanServicesResponse;
+  return 'DeepCleanServicesResponse(data: ${_this.data})';
 }
 
 
@@ -67,7 +72,7 @@ class _$DeepCleanServicesResponseCopyWithImpl<$Res>
 /// Create a copy of DeepCleanServicesResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? data = null,}) {
-  return _then(_self.copyWith(
+  return _then(DeepCleanServicesResponse(
 data: null == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
 as List<DeepCleanServiceModel>,
   ));
@@ -76,11 +81,141 @@ as List<DeepCleanServiceModel>,
 }
 
 
+/// Adds pattern-matching-related methods to [DeepCleanServicesResponse].
+extension DeepCleanServicesResponsePatterns on DeepCleanServicesResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DeepCleanServicesResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DeepCleanServicesResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DeepCleanServicesResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _DeepCleanServicesResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DeepCleanServicesResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DeepCleanServicesResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<DeepCleanServiceModel> data)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DeepCleanServicesResponse() when $default != null:
+return $default(_that.data);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<DeepCleanServiceModel> data)  $default,) {final _that = this;
+switch (_that) {
+case _DeepCleanServicesResponse():
+return $default(_that.data);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<DeepCleanServiceModel> data)?  $default,) {final _that = this;
+switch (_that) {
+case _DeepCleanServicesResponse() when $default != null:
+return $default(_that.data);case _:
+  return null;
+
+}
+}
+
+}
+
 /// @nodoc
 @JsonSerializable()
 
 class _DeepCleanServicesResponse implements DeepCleanServicesResponse {
-  const _DeepCleanServicesResponse({final  List<DeepCleanServiceModel> data = const []}): _data = data;
+  const _DeepCleanServicesResponse({ List<DeepCleanServiceModel> data = const []}): _data = data;
   factory _DeepCleanServicesResponse.fromJson(Map<String, dynamic> json) => _$DeepCleanServicesResponseFromJson(json);
 
  final  List<DeepCleanServiceModel> _data;
@@ -104,16 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepCleanServicesResponse&&const DeepCollectionEquality().equals(other._data, _data));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepCleanServicesResponse&&const DeepCollectionEquality().equals(other.data, _data));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_data));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_data));
+}
 
 @override
 String toString() {
-  return 'DeepCleanServicesResponse(data: $data)';
+    return 'DeepCleanServicesResponse(data: $data)';
 }
 
 

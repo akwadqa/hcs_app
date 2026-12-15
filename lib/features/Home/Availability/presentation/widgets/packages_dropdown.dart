@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/features/Home/Availability/data/models/packages_model.dart';
 import 'package:hcs/features/Home/Customer/presentation/widgets/drop_down_textfield.dart';
 import 'package:hcs/src/manager/app_strings.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class PackagesDropdown extends StatelessWidget {
   final List<PackagesData> items;
@@ -25,16 +26,15 @@ class PackagesDropdown extends StatelessWidget {
       children: [
         Text(
           context.tr(AppStrings.packages),
-          style: Theme.of(context).textTheme.displayMedium!,
+          style: AppTextStyle.poppinsMedium16,
         ),
         8.verticalSpace,
         DropDownField(
-          enabled: true,
           value: selectedPackage?.id,
           items: items.map((pkg) => pkg.id).toList(),
           onChanged: (value) {
-            final selected = items.firstWhere((pkg) => pkg.id == value);
-            onSelected(selected);
+            final selected = items.where((pkg) => pkg.id == value).firstOrNull;
+            if (selected != null) onSelected(selected);
           },
         ),
       ],

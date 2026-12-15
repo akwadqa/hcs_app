@@ -1,70 +1,41 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+part 'report_model.freezed.dart';
 part 'report_model.g.dart';
 
-@JsonSerializable()
-class OrdersReport {
-  @JsonKey(name: 'orders')
-  List<ReportModel> reports;
-  @JsonKey(name: 'totals')
-  Totals total;
-  OrdersReport({
-    required this.reports,
-    required this.total,
-  });
-    factory OrdersReport.fromJson(Map<String, dynamic> json) =>
+@freezed
+abstract class OrdersReport with _$OrdersReport {
+  const factory OrdersReport({
+    @JsonKey(name: 'orders') required List<ReportModel> reports,
+    @JsonKey(name: 'totals') required Totals total,
+  }) = _OrdersReport;
+
+  factory OrdersReport.fromJson(Map<String, dynamic> json) =>
       _$OrdersReportFromJson(json);
-
-  Map<String, dynamic> toJson() => _$OrdersReportToJson(this);
-
 }
 
-@JsonSerializable()
-class Totals {
-  @JsonKey(name: "outstanding_amount")
-  int totalOutstandingAmount;
-  @JsonKey(name: "total_net_amount")
-  int totalNetAmount;
-  @JsonKey(name: "received_amount")
-  int totalReceivedAmount;
-  Totals({
-    required this.totalOutstandingAmount,
-    required this.totalNetAmount,
-    required this.totalReceivedAmount,
-  });
-  factory Totals.fromJson(Map<String, dynamic> json) =>
-      _$TotalsFromJson(json);
+@freezed
+abstract class Totals with _$Totals {
+  const factory Totals({
+    @JsonKey(name: 'outstanding_amount') required int totalOutstandingAmount,
+    @JsonKey(name: 'total_net_amount') required int totalNetAmount,
+    @JsonKey(name: 'received_amount') required int totalReceivedAmount,
+  }) = _Totals;
 
-  Map<String, dynamic> toJson() => _$TotalsToJson(this);
+  factory Totals.fromJson(Map<String, dynamic> json) => _$TotalsFromJson(json);
 }
 
-@JsonSerializable()
-class ReportModel {
-  @JsonKey(name: 'service_order_id')
-  String serviceOrderId;
-  @JsonKey(name: 'status')
-  String status;
-  @JsonKey(name: 'posting_date')
-  String postingDate;
-  @JsonKey(name: 'service_type')
-  String serviceType;
-  @JsonKey(name: 'method_of_payment')
-  String methodOfPayment;
-  @JsonKey(name: 'total_net_amount')
-  int totalNetAmount;
-  ReportModel({
-    required this.serviceOrderId,
-    required this.status,
-    required this.methodOfPayment,
-    required this.postingDate,
-    required this.serviceType,
-    required this.totalNetAmount,
-  });
+@freezed
+abstract class ReportModel with _$ReportModel {
+  const factory ReportModel({
+    @JsonKey(name: 'service_order_id') required String serviceOrderId,
+    @JsonKey(name: 'status') required String status,
+    @JsonKey(name: 'posting_date') required String postingDate,
+    @JsonKey(name: 'service_type') required String serviceType,
+    @JsonKey(name: 'method_of_payment') required String methodOfPayment,
+    @JsonKey(name: 'total_net_amount') required int totalNetAmount,
+  }) = _ReportModel;
 
-    factory ReportModel.fromJson(Map<String, dynamic> json) =>
+  factory ReportModel.fromJson(Map<String, dynamic> json) =>
       _$ReportModelFromJson(json);
-
-  Map<String, dynamic> toJson() => _$ReportModelToJson(this);
-  
 }

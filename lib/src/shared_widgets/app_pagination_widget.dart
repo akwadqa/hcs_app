@@ -3,6 +3,8 @@ import 'package:pull_to_refresh/pull_to_refresh.dart';
 
 import 'fade_circle_loading_indicator.dart';
 
+/// Infinite-scroll wrapper. [onLoading] receives the next page number and
+/// returns `false` when there is no more data.
 class AppPaginationWidget extends StatefulWidget {
   const AppPaginationWidget({
     super.key,
@@ -12,10 +14,10 @@ class AppPaginationWidget extends StatefulWidget {
     this.enablePullDown = false,
     this.onRefresh,
   });
+
   final Widget child;
   final Future<bool> Function(int page) onLoading;
   final Future<bool> Function()? onRefresh;
-
   final bool enableLoadingOnScrollStart;
   final bool enablePullDown;
 
@@ -24,26 +26,32 @@ class AppPaginationWidget extends StatefulWidget {
 }
 
 class _AppPaginationWidgetState extends State<AppPaginationWidget> {
-  final RefreshController _refreshController = RefreshController(
-    initialRefresh: false,
-  );
+  final RefreshController _refreshController = RefreshController();
 
   int _page = 1;
 
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    super.dispose();
+  }
+
   Future<void> _onLoading() async {
     _page++;
-    if (await widget.onLoading(_page)) {
-      debugPrint("loading Another Page complete");
+    final hasMore = await widget.onLoading(_page);
+    if (!mounted) return;
+    if (hasMore) {
       _refreshController.loadComplete();
     } else {
-      debugPrint("loading Another Page No DATa");
-
       _refreshController.loadNoData();
     }
   }
 
   Future<void> _onRefresh() async {
-    if (await widget.onRefresh!()) {
+    final onRefresh = widget.onRefresh;
+    final refreshed = onRefresh != null && await onRefresh();
+    if (!mounted) return;
+    if (refreshed) {
       _refreshController.refreshCompleted();
     } else {
       _refreshController.refreshFailed();
@@ -76,31 +84,6 @@ class _AppPaginationWidgetState extends State<AppPaginationWidget> {
             return const SizedBox.shrink();
           },
         ),
-
-        // footer: CustomFooter(
-        //   builder: (BuildContext context, LoadStatus? mode) {
-        //     return SizedBox(
-        //       height: 55.0,
-        //       child: Center(
-        //         child: mode == LoadStatus.loading||mode == LoadStatus.canLoading
-        //             ? const FadeCircleLoadingIndicator()
-        //             : const SizedBox.shrink(),
-        //       ),
-        //     );
-        //   },
-        // ),
-        // header: CustomHeader(
-        //   builder: (context, mode) {
-        //     return SizedBox(
-        //       height: 55.0,
-        //       child: Center(
-        //         child: mode == RefreshStatus.refreshing
-        //             ? const CircularProgressIndicator.adaptive()
-        //             : const SizedBox.shrink(),
-        //       ),
-        //     );
-        //   },
-        // ),
         controller: _refreshController,
         onLoading: widget.enableLoadingOnScrollStart ? null : _onLoading,
         onRefresh: widget.enablePullDown ? _onRefresh : null,

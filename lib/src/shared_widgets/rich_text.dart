@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
+/// Label followed by a red `*` for required fields.
 class StarredText extends StatelessWidget {
+  const StarredText(this.text, {super.key, this.withStar = true});
+
   final String text;
   final bool withStar;
-  const StarredText(this.text, {super.key, this.withStar = true});
+
+  static const String _star = ' *';
 
   @override
   Widget build(BuildContext context) {
     return RichText(
       text: TextSpan(
         children: [
+          TextSpan(text: text, style: AppTextStyle.poppinsMedium16),
           TextSpan(
-            text: text,
-            style: Theme.of(context).textTheme.displayMedium,
-          ),
-          TextSpan(
-            text: withStar ? ' *' : '',
-            style: Theme.of(
-              context,
-            ).textTheme.displayMedium!.copyWith(color: AppColors.red),
+            text: withStar ? _star : '',
+            style: AppTextStyle.poppinsMedium16.copyWith(color: AppColors.red),
           ),
         ],
       ),

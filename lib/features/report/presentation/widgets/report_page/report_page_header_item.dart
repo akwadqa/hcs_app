@@ -1,8 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/src/extenssions/int_extenssion.dart';
 import 'package:hcs/src/extenssions/widget_extensions.dart';
+import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class ReportPageHeaderItem extends StatelessWidget {
   const ReportPageHeaderItem({
@@ -18,22 +19,13 @@ class ReportPageHeaderItem extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         4.verticalSpace,
-    
-        //? Title :
-        Text(
-          title,
-          style: Theme.of(
-            context,
-          ).textTheme.displayMedium!.copyWith(fontSize: 12.sp),
-        ),
+        Text(title, style: AppTextStyle.poppinsMedium12),
         4.verticalSpace,
-    
-        //? Value :
         Text(
           value,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium!.copyWith(fontSize: 18.sp),
+          style: AppTextStyle.poppinsRegular18.copyWith(
+            color: AppColors.unSelectedText,
+          ),
         ),
       ],
     ).symmetricPadding(vertical: 8.h);

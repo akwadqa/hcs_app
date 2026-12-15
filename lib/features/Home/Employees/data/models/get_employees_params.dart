@@ -1,35 +1,17 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class GetEmployeesParams extends Equatable {
-  final String serviceType;
-  final String date;
-  final List<String> days;
-  final String shift;
-  final String? serviceCategory;
-  final String? employeeName;
-  final String? overtimeHours;
-  final int page;
+part 'get_employees_params.freezed.dart';
 
-  const GetEmployeesParams({
-    required this.serviceType,
-    required this.date,
-    required this.days,
-    required this.shift,
-    required this.serviceCategory,
-    required this.employeeName,
-    required this.page,
-    required this.overtimeHours,
-  });
-
-  @override
-  List<Object?> get props => [
-    serviceType,
-    date,
-    days,
-    shift,
-    serviceCategory,
-    employeeName,
-    page,
-    overtimeHours,
-  ];
+@freezed
+abstract class GetEmployeesParams with _$GetEmployeesParams {
+  const factory GetEmployeesParams({
+    required String serviceType,
+    required String date,
+    required List<String> days,
+    required String shift,
+    required String? serviceCategory,
+    required String? employeeName,
+    required int page,
+    required String? overtimeHours,
+  }) = _GetEmployeesParams;
 }

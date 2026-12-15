@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/features/report/domain/model/report_model.dart';
 import 'package:hcs/src/extenssions/widget_extensions.dart';
+import 'package:hcs/src/manager/app_strings.dart';
 import 'package:hcs/src/theme/app_colors.dart';
-import 'package:intl/intl.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class ReportPageNodeData extends StatelessWidget {
-  const ReportPageNodeData({super.key, this.report});
-  final ReportModel? report;
+  const ReportPageNodeData({super.key, required this.report});
+  final ReportModel report;
+
+  static const String _amountPrefix = ' + ';
 
   @override
   Widget build(BuildContext context) {
@@ -18,75 +21,42 @@ class ReportPageNodeData extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //? id :
+            Text(report.serviceOrderId, style: AppTextStyle.poppinsRegular14),
+            8.verticalSpace,
             Text(
-              // '6694',
-              report?.serviceOrderId ?? 'id',
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                color: AppColors.blackText,
-                fontSize: 14.sp,
+              report.serviceType,
+              style: AppTextStyle.poppinsRegular12.copyWith(
+                color: AppColors.greyText,
               ),
             ),
-            8.verticalSpace,
-
-            //? type :
-            Text(
-              // '#14710',
-              report?.serviceType ?? 'type',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall!.copyWith(color: AppColors.greyText),
-            ),
             4.verticalSpace,
-
-            //? status
             Text(
-              // 'Online',
-              report?.methodOfPayment ?? 'payment',
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(
+              report.methodOfPayment,
+              style: AppTextStyle.poppinsRegular14.copyWith(
                 color: AppColors.primary,
-                fontSize: 14.sp,
               ),
             ),
           ],
         ),
-        Spacer(),
+        const Spacer(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            //? QR :
             Text.rich(
               TextSpan(
-                style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                  color: AppColors.blackText,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
-                ),
+                style: AppTextStyle.poppinsBold16,
                 children: [
-                  TextSpan(text: ' + '),
-                  TextSpan(text: report?.totalNetAmount.toString() ?? '0.0'),
-                  TextSpan(text: context.tr('qr')),
+                  const TextSpan(text: _amountPrefix),
+                  TextSpan(text: report.totalNetAmount.toString()),
+                  TextSpan(text: context.tr(AppStrings.qr)),
                 ],
               ),
             ),
-            // Text(
-            //   // '+ QR 130.0',
-            //   '${context.tr('qr')} ${report?.totalNetAmount.toString() ?? '0.0'}',
-            //   style: Theme.of(context).textTheme.bodySmall!.copyWith(
-            //     color: AppColors.blackText,
-            //     fontWeight: FontWeight.bold,
-            //     fontSize: 16.sp,
-            //   ),
-            // ),
-
-            //? date time :
             Text(
-              // DateFormat('dd MMM yyyy').format(DateTime.now()),
-              report?.postingDate ?? '00 MON Year',
-              style: Theme.of(context).textTheme.bodySmall!.copyWith(
+              report.postingDate,
+              style: AppTextStyle.poppinsRegular12.copyWith(
                 color: AppColors.dividerGrey,
-                fontSize: 12.sp,
               ),
             ),
           ],

@@ -13,25 +13,24 @@ class ReportNodeTile extends StatelessWidget {
     required this.isLast,
     required this.report,
   });
-  final ReportModel? report;
+  final ReportModel report;
   final bool isFirst, isLast;
 
-  //? For first item in list :
-  factory ReportNodeTile.first(ReportModel? report) =>
+  /// First item in the list.
+  factory ReportNodeTile.first(ReportModel report) =>
       ReportNodeTile(isFirst: true, isLast: false, report: report);
 
-  //? For normal item :
-  factory ReportNodeTile.middle(ReportModel? report) =>
+  /// Item in the middle of the list.
+  factory ReportNodeTile.middle(ReportModel report) =>
       ReportNodeTile(isFirst: false, isLast: false, report: report);
 
-  //? For last item :
-  factory ReportNodeTile.last(ReportModel? report) =>
+  /// Last item in the list.
+  factory ReportNodeTile.last(ReportModel report) =>
       ReportNodeTile(isFirst: false, isLast: true, report: report);
 
   @override
   Widget build(BuildContext context) {
     return TimelineTile(
-      //? Data widget :
       endChild: ReportPageNodeData(report: report),
       isFirst: isFirst,
       isLast: isLast,

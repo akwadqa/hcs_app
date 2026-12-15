@@ -1,68 +1,41 @@
-import 'package:json_annotation/json_annotation.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
+part 'drivers_model.freezed.dart';
 part 'drivers_model.g.dart';
 
-@JsonSerializable()
-class Drivers {
-  @JsonKey(name: "status_code")
-  int statusCode;
-  @JsonKey(name: "error")
-  int error;
-  @JsonKey(name: "message")
-  String message;
-  @JsonKey(name: "pagination")
-  Pagination pagination;
-  @JsonKey(name: "data")
-  List<Driver> data;
-
-  Drivers({
-    required this.statusCode,
-    required this.error,
-    required this.message,
-    required this.pagination,
-    required this.data,
-  });
+@freezed
+abstract class Drivers with _$Drivers {
+  const factory Drivers({
+    @JsonKey(name: 'status_code') required int statusCode,
+    @JsonKey(name: 'error') required int error,
+    @JsonKey(name: 'message') required String message,
+    @JsonKey(name: 'pagination') required Pagination pagination,
+    @JsonKey(name: 'data') required List<Driver> data,
+  }) = _Drivers;
 
   factory Drivers.fromJson(Map<String, dynamic> json) =>
       _$DriversFromJson(json);
-
-  Map<String, dynamic> toJson() => _$DriversToJson(this);
 }
 
-@JsonSerializable()
-class Driver {
-  @JsonKey(name: "driver_id")
-  String driverId;
-  @JsonKey(name: "full_name")
-  String fullName;
-
-  Driver({required this.driverId, required this.fullName});
+@freezed
+abstract class Driver with _$Driver {
+  const factory Driver({
+    @JsonKey(name: 'driver_id') required String driverId,
+    @JsonKey(name: 'full_name') required String fullName,
+  }) = _Driver;
 
   factory Driver.fromJson(Map<String, dynamic> json) => _$DriverFromJson(json);
-
-  Map<String, dynamic> toJson() => _$DriverToJson(this);
 }
 
-@JsonSerializable()
-class Pagination {
-  @JsonKey(name: "page")
-  int page;
-  @JsonKey(name: "limit")
-  int limit;
-  @JsonKey(name: "total_items")
-  int totalItems;
-  @JsonKey(name: "total_pages")
-  int totalPages;
-
-  Pagination({
-    required this.page,
-    required this.limit,
-    required this.totalItems,
-    required this.totalPages,
-  });
+@freezed
+abstract class Pagination with _$Pagination {
+  const factory Pagination({
+    @JsonKey(name: 'page') required int page,
+    @JsonKey(name: 'limit') required int limit,
+    @JsonKey(name: 'total_items') required int totalItems,
+    @JsonKey(name: 'total_pages') required int totalPages,
+  }) = _Pagination;
 
   factory Pagination.fromJson(Map<String, dynamic> json) =>
       _$PaginationFromJson(json);
-
-  Map<String, dynamic> toJson() => _$PaginationToJson(this);
 }

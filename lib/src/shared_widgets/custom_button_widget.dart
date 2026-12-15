@@ -1,10 +1,26 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hcs/src/extenssions/widget_extensions.dart';
+import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
-import '../theme/app_colors.dart';
-
+/// Outlined or filled button showing the translated [text] key.
 class CustomButtonWidget extends StatelessWidget {
+  const CustomButtonWidget({
+    super.key,
+    required this.text,
+    required this.onTap,
+    required this.isFiled,
+    required this.height,
+    required this.width,
+    this.boxDecoration,
+    this.backgroundColor,
+    this.color,
+    this.content,
+    this.radius,
+    this.topPading,
+  });
+
   final String text;
   final Widget? content;
   final Color? backgroundColor;
@@ -16,38 +32,27 @@ class CustomButtonWidget extends StatelessWidget {
   final double width;
   final double? radius;
   final double? topPading;
-  const CustomButtonWidget({
-    this.boxDecoration,
-    super.key,
-    required this.text,
-    this.backgroundColor,
-    this.color,
-    this.content,
-    required this.onTap,
-    required this.isFiled,
-    required this.height,
-    required this.width,
-    this.radius,
-    this.topPading,
-  });
+
+  static const double _defaultRadius = 10;
+  static const double _fontSize = 16;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration:boxDecoration ,
+      decoration: boxDecoration,
       width: width,
       height: height,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           padding: EdgeInsets.zero,
-          backgroundColor: backgroundColor ?? Colors.transparent,
+          backgroundColor: backgroundColor ?? AppColors.transparent,
           foregroundColor: AppColors.black900,
           fixedSize: Size(width, height),
           shape: RoundedRectangleBorder(
             side: BorderSide(
-              color: color ?? backgroundColor ?? Colors.transparent,
+              color: color ?? backgroundColor ?? AppColors.transparent,
             ),
-            borderRadius: BorderRadius.circular(radius ?? 10),
+            borderRadius: BorderRadius.circular(radius ?? _defaultRadius),
           ),
         ),
         onPressed: onTap,
@@ -55,10 +60,9 @@ class CustomButtonWidget extends StatelessWidget {
             content ??
             Text(
               context.tr(text),
-              style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                fontSize: 16,
-                color: isFiled ? Colors.white : Colors.black,
-                fontWeight: FontWeight.w500,
+              style: AppTextStyle.poppinsMedium16.copyWith(
+                fontSize: _fontSize,
+                color: isFiled ? AppColors.white : AppColors.black,
               ),
             ).centered(),
       ).onlyPadding(top: topPading ?? 0),

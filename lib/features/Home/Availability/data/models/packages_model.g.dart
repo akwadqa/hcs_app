@@ -6,29 +6,13 @@ part of 'packages_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-PackagesType _$PackagesTypeFromJson(Map<String, dynamic> json) => PackagesType(
-  statusCode: (json['status_code'] as num).toInt(),
-  error: (json['error'] as num).toInt(),
-  message: json['message'] as String,
-  data: (json['data'] as List<dynamic>)
-      .map((e) => PackagesData.fromJson(e as Map<String, dynamic>))
-      .toList(),
-);
+_PackagesData _$PackagesDataFromJson(Map<String, dynamic> json) =>
+    _PackagesData(
+      id: json['id'] as String,
+      numberOfVisits: (json['number_of_visits'] as num?)?.toInt(),
+    );
 
-Map<String, dynamic> _$PackagesTypeToJson(PackagesType instance) =>
-    <String, dynamic>{
-      'status_code': instance.statusCode,
-      'error': instance.error,
-      'message': instance.message,
-      'data': instance.data,
-    };
-
-PackagesData _$PackagesDataFromJson(Map<String, dynamic> json) => PackagesData(
-  id: json['id'] as String,
-  numberOfVisits: (json['number_of_visits'] as num?)?.toInt(),
-);
-
-Map<String, dynamic> _$PackagesDataToJson(PackagesData instance) =>
+Map<String, dynamic> _$PackagesDataToJson(_PackagesData instance) =>
     <String, dynamic>{
       'id': instance.id,
       'number_of_visits': instance.numberOfVisits,

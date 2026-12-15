@@ -6,25 +6,63 @@ part of 'tomorrow_orders_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$tomorrowOrdersControllerHash() =>
-    r'1c9c5746bb2c5a2170e7400d9889e886a9798f2b';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Paginated orders of the "Tomorrow" tab, filtered on the server.
 
-/// See also [TomorrowOrdersController].
 @ProviderFor(TomorrowOrdersController)
-final tomorrowOrdersControllerProvider =
-    AutoDisposeAsyncNotifierProvider<
-      TomorrowOrdersController,
-      List<Order>?
-    >.internal(
-      TomorrowOrdersController.new,
-      name: r'tomorrowOrdersControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$tomorrowOrdersControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final tomorrowOrdersControllerProvider = TomorrowOrdersControllerProvider._();
 
-typedef _$TomorrowOrdersController = AutoDisposeAsyncNotifier<List<Order>?>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+/// Paginated orders of the "Tomorrow" tab, filtered on the server.
+final class TomorrowOrdersControllerProvider
+    extends $NotifierProvider<TomorrowOrdersController, OrdersListState> {
+  /// Paginated orders of the "Tomorrow" tab, filtered on the server.
+  TomorrowOrdersControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tomorrowOrdersControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tomorrowOrdersControllerHash();
+
+  @$internal
+  @override
+  TomorrowOrdersController create() => TomorrowOrdersController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrdersListState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrdersListState>(value),
+    );
+  }
+}
+
+String _$tomorrowOrdersControllerHash() =>
+    r'9d5f5bd7c7687a898aea1a13894e4ffb6b110bd3';
+
+/// Paginated orders of the "Tomorrow" tab, filtered on the server.
+
+abstract class _$TomorrowOrdersController extends $Notifier<OrdersListState> {
+  OrdersListState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<OrdersListState, OrdersListState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<OrdersListState, OrdersListState>,
+              OrdersListState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

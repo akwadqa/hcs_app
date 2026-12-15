@@ -1,5 +1,7 @@
 import 'package:hcs/features/MyOrders/data/repositories/myorders_repository.dart';
 import 'package:hcs/features/MyOrders/domain/models/order_details/order_details_model.dart';
+import 'package:hcs/features/MyOrders/presentation/controllers/order_details_state.dart';
+import 'package:hcs/src/network/exception/dio_exceptions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'order_details_controller.g.dart';
@@ -7,62 +9,32 @@ part 'order_details_controller.g.dart';
 @riverpod
 class OrderDetailsController extends _$OrderDetailsController {
   @override
-  FutureOr<OrderDetails?> build() {
-    return null;
-  }
+  OrderDetailsState build() => const OrderDetailsState();
 
-  OrderDetails? _orderDetails;
+  int _latestDetailsRequest = 0;
 
   Future<OrderDetails?> fetchOrdersDetails({
     required String serviceOrderID,
   }) async {
+    final requestId = ++_latestDetailsRequest;
+    bool isOutdated() => !ref.mounted || requestId != _latestDetailsRequest;
+    final repo = ref.read(myOrdersRepositoryProvider);
+    state = state.copyWith(details: const AsyncLoading());
+
     try {
-      state = AsyncLoading();
-      final repo = ref.watch(myOrdersRepositoryProvider);
       final response = await repo.getServicesOrderDetails(
         serviceOrderId: serviceOrderID,
       );
-      // _currentPage = response.pagination?.currentPage ?? _currentPage;
-      // _totalPages = response.pagination?.totalPages ?? _totalPages;
+      if (isOutdated()) return null;
 
-      // if (page == 1) {
-      //   _cancelledList = List.from(response.data?.orders ?? []);
-      // } else {
-      //   _cancelledList.addAll(response.data?.orders ?? []);
-      // }
-      if (response.data == null) {
-        throw Exception(response.message ?? 'Failed to get order details');
-      }
-      _orderDetails = response.data;
-      state = AsyncData(_orderDetails);
-      return _orderDetails;
+      final details = response.data;
+      if (details == null) throw AppException(response.message);
+      state = state.copyWith(details: AsyncData(details));
+      return details;
     } catch (e, st) {
-      state = AsyncError(e, st);
+      if (isOutdated()) return null;
+      state = state.copyWith(details: AsyncError(e, st));
       return null;
     }
-
-    // state = state.copyWith(
-    //   ordersDetailsStates: RequestStates.loading,
-    //   orderCancelltionStates: RequestStates.init,
-    // );
-
-    // try {
-    //   final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-    //   final ordersDetails = await myOrdersRepo.getServicesOrderDetails(
-    //     serviceOrderId: serviceOrderID,
-    //   );
-
-    //   state = state.copyWith(
-    //     ordersDetails: ordersDetails.details,
-    //     ordersDetailsStates: RequestStates.loaded,
-    //     ordersDetailsMessage: '',
-    //     orderCancelltionStates: RequestStates.init,
-    //   );
-    // } catch (e) {
-    //   state = state.copyWith(
-    //     ordersDetailsStates: RequestStates.error,
-    //     ordersDetailsMessage: e.toString(),
-    //   );
-    // }
   }
 }

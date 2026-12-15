@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hcs/features/Home/Availability/presentation/controllers/availability_controller.dart';
 import 'package:hcs/features/Home/Customer/presentation/controllers/customer_controller.dart';
 import 'package:hcs/features/Home/Driver_Payment/presentation/controllers/drivers_payment_controllers.dart';
 import 'package:hcs/features/Home/Employees/presentation/controllers/employees_controller.dart';
+import 'package:hcs/features/Home/Submit_Service/data/models/order_service_type.dart';
 import 'package:hcs/features/Home/Submit_Service/data/models/submit_service_params.dart';
 import 'package:hcs/features/Home/Submit_Service/data/repo/submit_servcie_repo.dart';
+import 'package:hcs/features/Home/Submit_Service/presentation/submit_service_failure.dart';
 import 'package:hcs/features/Home/Submit_Service/presentation/submit_service_state.dart';
 import 'package:hcs/features/Home/deep_clean/presentation/controller/deep_clean_controller.dart';
-import 'package:hcs/src/enums/request_state.dart';
 import 'package:hcs/src/enums/service_type.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -15,150 +15,140 @@ part 'submit_service_controller.g.dart';
 
 @riverpod
 class SubmitServiceController extends _$SubmitServiceController {
+  static const int _yearDigits = 4;
+  static const int _monthDayDigits = 2;
+
   @override
   SubmitServiceState build() => const SubmitServiceState();
 
-  Future<bool> submitService(
-    // BuildContext context
-  ) async {
-    state = state.copyWith(submitServiceStates: RequestStates.loading);
+  /// Builds the order from the flow providers and submits it. On success the
+  /// flow providers are reset. The result is exposed through `state.submit`.
+  Future<bool> submitService() async {
+    final repository = ref.read(submitServiceRepositoryProvider);
+    state = state.copyWith(submit: const AsyncLoading());
+
+    final SubmitServiceParams params;
+    try {
+      params = _buildParams();
+    } catch (error, stackTrace) {
+      state = state.copyWith(submit: AsyncError(error, stackTrace));
+      return false;
+    }
 
     try {
-      var selectedPackageState = ref.watch(
-        availabilityControllerProvider.select((value) => value.selectedPackage),
-      );
-      final selectedServiceType = ref.watch(
-        availabilityControllerProvider.select((s) => s.selectedServiceType),
-      );
-      final isDailyService =
-          selectedPackageState?.id == 'Daily' ||
-          stringToServiceType(selectedServiceType ?? "On Call") !=
-              ServiceType.packages;
+      final succeeded = await repository.submitService(params);
+      if (!ref.mounted) return false;
 
-      final submitServiceRepo = ref.read(submitServiceRepositoryProvider);
-      final customerController = ref.read(customerControllerProvider);
-      final availabilityController = ref.read(availabilityControllerProvider);
-      final availabilityControllerNotifier = ref.read(
-        availabilityControllerProvider.notifier,
-      );
-
-      final employeesController = ref.read(employeesControllerProvider);
-      final driverPaymentController = ref.read(
-        driversPaymentControllerProvider,
-      );
-
-      final deepCleanState = ref.read(deepCleanControllerProvider);
-      final mode = HomeServiceMode.fromSelectedServiceType(selectedServiceType);
-
-      // final isDeepClean =
-      //     stringToServiceType(selectedServiceType ?? "") ==
-      //     ServiceType.deepClean;
-      final isServiceItemsFlow = deepCleanState.chosenServices.isNotEmpty;
-// final isServiceItemsFlow =
-//     selectedServiceType == 'Deep Clean' || selectedServiceType == 'Maintenance';
-      // Build serviceItems only when Deep Clean (or any future service-items flow)
-      final List<ServiceItemParam>? serviceItems = isServiceItemsFlow
-          ? deepCleanState.chosenServices
-                .map(
-                  (s) => ServiceItemParam(
-                    itemCode: s.itemCode,
-                    rate: s.rate ?? 0,
-                    priceListRate: s.rate,
-                    qty: deepCleanState.qtyFor(s.itemCode),
-                  ),
-                )
-                .toList()
-          : null;
-
-      final result = await submitServiceRepo.submitService(
-        SubmitServiceParams(
-          shift: availabilityController.selectedShiftType,
-          isPartTime: availabilityController.isPartTime,
-          customerId: customerController.selectedCustomer!.customerId,
-          customerName: customerController.selectedCustomer!.customerName,
-          driver: driverPaymentController.selectedDriver!.driverId,
-          date: isServiceItemsFlow
-              ? _formatDate(deepCleanState.selectedDate ?? DateTime.now())
-              : availabilityController.selectedDate,
-          // serviceType: availabilityController.selectedPackage!.id,
-          shiftType: isServiceItemsFlow
-              ? _shiftForBackend(deepCleanState.selectedShift?.label)
-              : availabilityController.selectedShiftType,
-          days: availabilityController.selectedDays,
-          employees: isServiceItemsFlow
-              ? const []
-              : employeesController.selectedEmployees,
-          assignedEmployeesPerDate: isServiceItemsFlow || isDailyService
-              ? null
-              : availabilityController.assignedEmployeesPerDate,
-          // ---- serviceType ----
-          serviceType: isServiceItemsFlow
-              ? mode.orderServiceType
-              : (!isDailyService ? 'Flexible' : 'Daily'),
-          paymentMethod: driverPaymentController.selectedPaymentMethod,
-          totalAmount: driverPaymentController.originalCost.toString(),
-          totalNetAmount: driverPaymentController.newCost,
-          discountCost: driverPaymentController.discountedCost,
-          discountType: driverPaymentController.selectedDiscount?.id,
-          cleaningSuppliesFees:
-              driverPaymentController.fees ??
-              driverPaymentController.costAfterCleaningSuplies,
-          discountPercentage: driverPaymentController.discountPercentage
-              .toString(),
-          withCleaningSupplies: driverPaymentController.withCleaningSupplies,
-          // cleaningFee: driverPaymentController.fees,
-          note: driverPaymentController.note,
-          useAdvancedPayment: driverPaymentController.isAdvancedBalance,
-          flexibleOption: (isDailyService || isServiceItemsFlow)
-              ? null
-              : availabilityControllerNotifier.requiredVisits.toString(),
-          overTimeHours: isServiceItemsFlow ? null : employeesController.overtimeHours,
-          outstandingBalance: driverPaymentController.isAdvancedBalance,
-          serviceItems: serviceItems,
-        ),
-      );
-      debugPrint(
-        "BBBBBBBBBBBBBB${driverPaymentController.withCleaningSupplies}",
-      );
-      state = state.copyWith(
-        submitServiceStates: result
-            ? RequestStates.loaded
-            : RequestStates.error,
-        submitServiceMessage: result ? 'loadded successfully' : "server error",
-      );
-      if (result) {
-        ref.invalidate(employeesControllerProvider);
-        ref.invalidate(customerControllerProvider);
-        ref.invalidate(availabilityControllerProvider);
-        ref.invalidate(driversPaymentControllerProvider);
-        ref.invalidate(deepCleanControllerProvider);
+      if (!succeeded) {
+        state = state.copyWith(
+          submit: AsyncError(
+            SubmitServiceFailure.serverError,
+            StackTrace.current,
+          ),
+        );
+        return false;
       }
-      return result;
-    } catch (e) {
-      state = state.copyWith(
-        submitServiceStates: RequestStates.error,
-        submitServiceMessage: e.toString(),
-      );
-      throw "";
+
+      state = state.copyWith(submit: const AsyncData(null));
+      ref.invalidate(employeesControllerProvider);
+      ref.invalidate(customerControllerProvider);
+      ref.invalidate(availabilityControllerProvider);
+      ref.invalidate(driversPaymentControllerProvider);
+      ref.invalidate(deepCleanControllerProvider);
+      return true;
+    } catch (error, stackTrace) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(submit: AsyncError(error, stackTrace));
+      return false;
     }
   }
 
-  String _formatDate(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-'
-      '${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
+  SubmitServiceParams _buildParams() {
+    final availability = ref.read(availabilityControllerProvider);
+    final availabilityNotifier = ref.read(
+      availabilityControllerProvider.notifier,
+    );
+    final customer = ref.read(customerControllerProvider).selectedCustomer;
+    final employeesState = ref.read(employeesControllerProvider);
+    final payment = ref.read(driversPaymentControllerProvider);
+    final deepCleanState = ref.read(deepCleanControllerProvider);
 
-  String _shiftForBackend(String? uiLabel) {
-    switch (uiLabel) {
-      case 'Full day':
-      case 'Full Day':
-        return 'Full Day';
-      case 'Morning':
-        return 'Morning Shift';
-      case 'Evening':
-        return 'Evening Shift';
-      default:
-        return uiLabel ?? 'Full Day';
+    if (customer == null) throw SubmitServiceFailure.missingCustomer;
+    final driver = payment.selectedDriver;
+    if (driver == null) throw SubmitServiceFailure.missingDriver;
+
+    final selectedServiceType = availability.selectedServiceType;
+    final isDailyService =
+        availability.selectedPackage?.id == OrderServiceType.daily.apiValue ||
+        selectedServiceType != ServiceType.packages.apiValue;
+    final isServiceItemsFlow = deepCleanState.chosenServices.isNotEmpty;
+    final mode = HomeServiceMode.fromSelectedServiceType(selectedServiceType);
+
+    final serviceItems = isServiceItemsFlow
+        ? deepCleanState.chosenServices
+              .map(
+                (service) => ServiceItemParam(
+                  itemCode: service.itemCode,
+                  rate: service.rate ?? 0,
+                  priceListRate: service.rate,
+                  qty: deepCleanState.qtyFor(service.itemCode),
+                ),
+              )
+              .toList()
+        : null;
+
+    final String serviceType;
+    if (isServiceItemsFlow) {
+      serviceType = mode.orderServiceType;
+    } else if (isDailyService) {
+      serviceType = OrderServiceType.daily.apiValue;
+    } else {
+      serviceType = OrderServiceType.flexible.apiValue;
     }
+
+    return SubmitServiceParams(
+      shift: availability.selectedShiftType,
+      isPartTime: availability.isPartTime,
+      customerId: customer.customerId,
+      customerName: customer.customerName,
+      driver: driver.driverId,
+      date: isServiceItemsFlow
+          ? _formatApiDate(deepCleanState.selectedDate ?? DateTime.now())
+          : availability.selectedDate,
+      shiftType: isServiceItemsFlow
+          ? deepCleanState.selectedShift?.shiftType.apiValue ??
+                ShiftType.fullDay.apiValue
+          : availability.selectedShiftType,
+      days: availability.selectedDays,
+      employees: isServiceItemsFlow
+          ? const []
+          : employeesState.selectedEmployees,
+      assignedEmployeesPerDate: isServiceItemsFlow || isDailyService
+          ? null
+          : availability.assignedEmployeesPerDate,
+      serviceType: serviceType,
+      paymentMethod: payment.selectedPaymentMethod.apiValue,
+      totalAmount: payment.originalCost.toString(),
+      totalNetAmount: payment.newCost,
+      discountCost: payment.discountedCost,
+      discountType: payment.selectedDiscount?.id,
+      cleaningSuppliesFees: payment.fees ?? payment.costAfterCleaningSuplies,
+      discountPercentage: payment.discountPercentage.toString(),
+      withCleaningSupplies: payment.withCleaningSupplies,
+      note: payment.note,
+      useAdvancedPayment: payment.isAdvancedBalance,
+      flexibleOption: isDailyService || isServiceItemsFlow
+          ? null
+          : availabilityNotifier.requiredVisits.toString(),
+      overTimeHours: isServiceItemsFlow ? null : employeesState.overtimeHours,
+      outstandingBalance: payment.isAdvancedBalance,
+      serviceItems: serviceItems,
+    );
   }
+
+  /// `yyyy-MM-dd` with Western digits whatever the locale.
+  String _formatApiDate(DateTime date) =>
+      '${date.year.toString().padLeft(_yearDigits, '0')}-'
+      '${date.month.toString().padLeft(_monthDayDigits, '0')}-'
+      '${date.day.toString().padLeft(_monthDayDigits, '0')}';
 }

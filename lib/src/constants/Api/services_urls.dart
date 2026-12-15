@@ -1,13 +1,1 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:hcs/src/constants/api/dotenv_keys.dart';
-
-// class ServicesUrls {
-//   static String baseUrl = '';
-//   static String imageUrl = '';
-//   static init() {
-//     baseUrl = dotenv.get(DotenvKeys.baseUrl);
-//     imageUrl = dotenv.get(DotenvKeys.imageUrl);
-//     debugPrint('mnor $baseUrl');
-//   }
-// }
+// Superseded by lib/src/constants/services_urls.dart (kept on request).

@@ -1,72 +1,53 @@
-// import 'package:ahtizam/firebase_options.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hcs/features/auth/application/auth_service.dart';
+import 'package:hcs/features/Auth/application/auth_service.dart';
 import 'package:hcs/src/constants/services_urls.dart';
 import 'package:hcs/src/riverpod_observer.dart';
-// import 'package:sabaa/firebase_options.dart';
-// import 'package:firebase_analytics/firebase_analytics.dart';
 
 abstract class AppInitializer {
+  static const String _envFile = 'lib/src/constants/Api/app.env';
+  static const Duration _minSplashDuration = Duration(milliseconds: 2000);
+  static const Duration _extraSplashDelay = Duration(milliseconds: 2000);
+
   static Future<void> init() async {
-    //-- Flutter init --
-    WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-
-    // -- FIREBASE INIT -- //
-    // await Firebase.initializeApp(
-    //   options: DefaultFirebaseOptions.currentPlatform,
-    // );
-
-    // -- Initialize Notifications -- //
-    // final container = ProviderContainer();
-    // await container.read(notificationServiceProvider).initialize();
-
-    //-- ENV FILE LOAD  --
-    await dotenv.load(  fileName: 'lib/src/constants/Api/.env',
-);
-    //-- Hive initialize --
-    // await Hive.initFlutter();
-    // await HiveInitializer.initialize();
-
-    //-- Load base URL's  --
+    final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+    await dotenv.load(fileName: _envFile);
     ServicesUrls.init();
-
     FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-    // ErrorWidget.builder = (FlutterErrorDetails details) {
-    //   return ErrorPage(details: details);
-    // };
-    //-- Localization init  --
     await EasyLocalization.ensureInitialized();
   }
-}
 
-Future<ProviderContainer> initializeProviders() async {
-  final container = ProviderContainer(observers: [RiverpodObserver()]);
-  await container.read(sharedPreferencesProvider.future);
-  // await container.read(localStorageServiceProvider).init();
-
-  // ? INIT FIREBASE NOTIFICATION SERVICE
-
-  // await container.read(notificationsServiceProvider).init();
-  //   FirebaseAnalytics analytics = FirebaseAnalytics.instance;
-  // analytics.setAnalyticsCollectionEnabled(true);
-  return container;
-}
-
-Future<void> handleSplashScreen(ProviderContainer container) async {
-  const minSplashDuration = 2000;
-  final startTime = DateTime.now();
-  // await container.read(homeProvider.future);
-  final loadDuration = DateTime.now().difference(startTime).inMilliseconds;
-
-  if (loadDuration < minSplashDuration) {
-    await Future.delayed(
-      Duration(milliseconds: minSplashDuration - loadDuration),
+  /// Creates the root container and preloads providers that the rest of the
+  /// app reads synchronously (`requireValue`).
+  static Future<ProviderContainer> initializeProviders() async {
+    final container = ProviderContainer(
+      observers: [RiverpodObserver()],
+      // Riverpod 3 retries failing providers by default; keep the
+      // pre-Riverpod-3 behavior (no automatic retry).
+      retry: (_, _) => null,
     );
+    await container.read(sharedPreferencesProvider.future);
+    return container;
   }
 
-  FlutterNativeSplash.remove();
+  static Future<void> handleSplashScreen() async {
+    final startTime = DateTime.now();
+    final loadDuration = DateTime.now().difference(startTime);
+    if (loadDuration < _minSplashDuration) {
+      await Future.delayed(_minSplashDuration - loadDuration);
+    }
+    await Future.delayed(_extraSplashDelay);
+    FlutterNativeSplash.remove();
+  }
+
+  static Future<void> lockPortrait() {
+    return SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  }
 }

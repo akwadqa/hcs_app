@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -5,28 +7,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/features/Auth/data/models/login_params.dart';
 import 'package:hcs/features/Auth/presentation/controller/auth_controller.dart';
-import 'package:hcs/src/manager/validator.dart';
-import 'package:hcs/src/shared_widgets/custom_button.dart';
+import 'package:hcs/features/Auth/presentation/utils/auth_strings.dart';
+import 'package:hcs/features/Auth/presentation/widgets/login/login_screen_forgot_password_button.dart';
+import 'package:hcs/features/Auth/presentation/widgets/login/login_screen_password_field.dart';
+import 'package:hcs/features/Auth/presentation/widgets/login/login_screen_submit_button.dart';
 import 'package:hcs/gen/assets.gen.dart';
 import 'package:hcs/src/manager/app_strings.dart';
+import 'package:hcs/src/manager/validator.dart';
 import 'package:hcs/src/shared_widgets/notify_snackbar.dart';
 import 'package:hcs/src/theme/app_colors.dart';
 import 'package:hcs/src/theme/app_sizes.dart';
 
 @RoutePage()
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  static const double _gradientRotationDegrees = 138.65;
+  static const double _halfTurnDegrees = 180;
 
+  final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
- bool _obscurePassword = true; 
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -34,8 +41,36 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    ref
+        .read(authControllerProvider.notifier)
+        .login(
+          LoginParams(
+            email: _emailController.text,
+            pass: _passwordController.text,
+          ),
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(authControllerProvider, (prev, next) {
+      if (prev is AsyncLoading && next is AsyncData) {
+        notifyUser(
+          context: context,
+          message: context.tr(AuthStrings.requestSentSuccessfully),
+          success: true,
+        );
+      } else if (next is AsyncError) {
+        notifyUser(
+          context: context,
+          message: next.error.toString(),
+          success: false,
+        );
+      }
+    });
+
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
@@ -44,13 +79,15 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Container(
         height: screenHeight,
         width: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
             colors: AppColors.splashGradientColors,
             stops: AppColors.splashGradientStops,
-            transform: GradientRotation(138.65 * 3.14159265359 / 180),
+            transform: GradientRotation(
+              _gradientRotationDegrees * math.pi / _halfTurnDegrees,
+            ),
           ),
         ),
         child: SafeArea(
@@ -76,113 +113,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(hintText: "Username"),
+                        decoration: InputDecoration(
+                          hintText: context.tr(AppStrings.username),
+                        ),
                         validator: (name) =>
                             Validator.validateUserName(name, context),
                       ),
                       SizedBox(height: AppSizes.betweenTextFields.h),
-                       TextFormField(
-              controller: _passwordController,
-              obscureText: _obscurePassword,
-              obscuringCharacter: '*',
-              decoration: InputDecoration(
-                hintText: "Password",
-                prefixIcon: Assets.images.luckIcon.svg(
-                  width: 18,
-                  height: 18,
-                  fit: BoxFit.scaleDown,
-                ),
-                // 👇 Suffix eye icon
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                    size: 20,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _obscurePassword = !_obscurePassword;
-                    });
-                  },
-                ),
-              ),
-              validator: (pass) => Validator.validatePassword(pass, context),
-            ),
-                     
-                      // TextFormField(
-                      //   controller: _passwordController,
-                      //   obscureText: true,
-                      //   decoration: const InputDecoration(hintText: "Password"),
-                      //   validator: (passord) =>
-                      //       Validator.validatePassword(passord, context),
-                      // ),
+                      LoginScreenPasswordField(controller: _passwordController),
                       SizedBox(height: 32.h),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Consumer(
-                          builder: (context, ref, child) {
-                            var state = ref.watch(authControllerProvider);
-
-                            return TextButton(
-                              onPressed: state is AsyncLoading
-                                  ? null
-                                  : () {
-                                      if (_emailController.text.isNotEmpty) {
-                                        ref
-                                            .watch(
-                                              authControllerProvider.notifier,
-                                            )
-                                            .forgotPassword(
-                                              _emailController.text,
-                                            );
-                                      }
-                                    },
-                              child: Text(
-                                tr(context: context, AppStrings.forgotPassword),
-                                style: Theme.of(context).textTheme.displaySmall,
-                              ),
-                            );
-                          },
+                        child: LoginScreenForgotPasswordButton(
+                          emailController: _emailController,
                         ),
                       ),
                       const Spacer(),
-                      Consumer(
-                        builder: (context, ref, child) {
-                          ref.listen(authControllerProvider, (prev, next) {
-                            if (prev is AsyncLoading && next is AsyncData) {
-                              notifyUser(
-                                context: context,
-                                message: 'Request has been sent successfully',
-                                success: true,
-                              );
-                            } else if (next is AsyncError) {
-                              notifyUser(
-                                context: context,
-                                message: next.error.toString(),
-                                success: false,
-                              );
-                            }
-                          });
-                          final asyncLogin = ref.watch(authControllerProvider);
-
-                          return CustomButton(
-                            title: tr(context: context, AppStrings.login),
-                            onPressed: asyncLogin is AsyncLoading
-                                ? null
-                                : () {
-                                    if (_formKey.currentState!.validate()) {
-                                      ref
-                                          .read(authControllerProvider.notifier)
-                                          .login(
-                                            LoginParams(
-                                              email: _emailController.text,
-                                              pass: _passwordController.text,
-                                            ),
-                                          );
-                                    }
-                                  },
-                          );
-                        },
-                      ),
+                      LoginScreenSubmitButton(onSubmit: _submit),
                       const Spacer(),
                     ],
                   ),

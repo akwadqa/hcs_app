@@ -1,31 +1,27 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
 
-class VisitSummary {
-  final int visitNumber;
-  final DateTime date;
-  final String shiftType;
-  final String serviceCategory;
-  final List<Employee> employees;
+part 'order_summary.freezed.dart';
 
-  VisitSummary({
-    required this.visitNumber,
-    required this.date,
-    required this.shiftType,
-    required this.serviceCategory,
-    required this.employees,
-  });
+/// One Packages visit shown on the order summary (local only).
+@freezed
+abstract class VisitSummary with _$VisitSummary {
+  const factory VisitSummary({
+    required int visitNumber,
+    required DateTime date,
+    required String shiftType,
+    required String serviceCategory,
+    required List<Employee> employees,
+  }) = _VisitSummary;
 }
 
-class OrderSummary {
-  final String serviceCategory;
-  final String serviceType;
-  final String shiftType;
-  final List<VisitSummary> visits;
-
-  OrderSummary({
-    required this.serviceCategory,
-    required this.serviceType,
-    required this.shiftType,
-    required this.visits,
-  });
+/// Packages order summary built by `AvailabilityController.buildOrderSummary`.
+@freezed
+abstract class OrderSummary with _$OrderSummary {
+  const factory OrderSummary({
+    required String serviceCategory,
+    required String serviceType,
+    required String shiftType,
+    required List<VisitSummary> visits,
+  }) = _OrderSummary;
 }

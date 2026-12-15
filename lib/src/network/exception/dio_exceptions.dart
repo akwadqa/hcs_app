@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -37,6 +39,8 @@ abstract class DioExceptionHandler {
         throw ConnectionErrorException(e.requestOptions, message);
       case DioExceptionType.badCertificate:
         throw BadCertificateException(e.requestOptions, message);
+      case DioExceptionType.transformTimeout:
+        throw TimeoutException(message);
     }
   }
 }

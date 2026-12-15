@@ -21,9 +21,20 @@ abstract class Order with _$Order {
     @JsonKey(name: "status") String? status,
     @JsonKey(name: "posting_date") String? postingDate,
     @JsonKey(name: "service_type") String? serviceType,
+    @JsonKey(name: "method_of_payment") String? methodOfPayment,
     @JsonKey(name: "total_net_amount") int? totalNetAmount,
     @JsonKey(name: "outstanding_amount") int? outstandingAmount,
     @JsonKey(name: "received_amount") int? receivedAmount,
+    @JsonKey(name: "supervisor_name") String? supervisorName,
+    @JsonKey(name: "customer_name") String? customerName,
+    @JsonKey(name: "customer_phone") String? customerPhone,
+    @JsonKey(name: "number_of_cleaners") int? numberOfCleaners,
+    @JsonKey(name: "cleaners") @Default([]) List<String> cleaners,
+    @JsonKey(name: "total_number_of_visits") String? totalNumberOfVisits,
+    @JsonKey(name: "visit_number") String? visitNumber,
+    @JsonKey(name: "service_shift") String? serviceShift,
+    @JsonKey(name: "location") String? location,
+    @JsonKey(name: "location_url") String? locationUrl,
   }) = _Order;
 
   factory Order.fromJson(Map<String, dynamic> json) => _$OrderFromJson(json);

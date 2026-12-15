@@ -6,21 +6,49 @@ part of 'report_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$reportControllerHash() => r'48105c83ebe0b0fb4e07782c0c26c4f6dfd67d8f';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [ReportController].
 @ProviderFor(ReportController)
-final reportControllerProvider =
-    AutoDisposeAsyncNotifierProvider<ReportController, OrdersReport?>.internal(
-      ReportController.new,
-      name: r'reportControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$reportControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final reportControllerProvider = ReportControllerProvider._();
 
-typedef _$ReportController = AutoDisposeAsyncNotifier<OrdersReport?>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class ReportControllerProvider
+    extends $AsyncNotifierProvider<ReportController, OrdersReport?> {
+  ReportControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'reportControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$reportControllerHash();
+
+  @$internal
+  @override
+  ReportController create() => ReportController();
+}
+
+String _$reportControllerHash() => r'f5e18be885a036f0b7ac0e699e34851559e854b6';
+
+abstract class _$ReportController extends $AsyncNotifier<OrdersReport?> {
+  FutureOr<OrdersReport?> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<OrdersReport?>, OrdersReport?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<OrdersReport?>, OrdersReport?>,
+              AsyncValue<OrdersReport?>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

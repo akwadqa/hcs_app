@@ -6,7 +6,7 @@
 
 // @Riverpod(keepAlive: true)
 // SettingsRepository settingsRepository(Ref ref) =>
-//     SettingsRepository(ref.watch(networkServiceProvider()));
+//     SettingsRepository(ref.watch(networkServiceProvider));
 
 // class SettingsRepository {
 //   final NetworkService _networkService;

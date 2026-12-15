@@ -1,290 +1,178 @@
-import 'package:flutter/foundation.dart';
 import 'package:hcs/features/Home/Availability/presentation/controllers/availability_controller.dart';
 import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
 import 'package:hcs/features/Home/Employees/data/models/get_employees_params.dart';
 import 'package:hcs/features/Home/Employees/data/repositories/employees_repository.dart';
 import 'package:hcs/features/Home/Employees/presentation/controllers/employees_state.dart';
-import 'package:hcs/src/enums/request_state.dart';
-import 'package:hcs/src/enums/service_type.dart';
 import 'package:intl/intl.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'employees_controller.g.dart';
 
+/// Result of [EmployeesController.assignSelectedToRemainingVisits].
+typedef EmployeesAssignResult = ({int assignedVisits, int missingVisits});
+
+/// Available employees (search + pagination), service category, overtime
+/// hours and the selected employees.
+///
+/// Known behavior kept on purpose: every update except a successful fetch
+/// clears [EmployeesState.currentEmployeesPage].
 @riverpod
 class EmployeesController extends _$EmployeesController {
-  bool _isLoadingMore = false; // <-- guard
+  static const int _firstPage = 1;
+  static const String _apiDateFormat = 'yyyy-MM-dd';
+
+  int _currentPage = _firstPage;
+  int _totalPages = _firstPage;
+  int _latestEmployeesRequest = 0;
 
   @override
-  EmployeesState build() => EmployeesState();
+  EmployeesState build() => const EmployeesState();
+
   bool get hasSelectedEmployees => state.selectedEmployees.isNotEmpty;
 
-  selectServiceCategory(String serviceCategory) {
+  void selectServiceCategory(String serviceCategory) {
     state = state.copyWith(
       serviceCategory: serviceCategory,
-      // selectedEmployees: [],
+      currentEmployeesPage: null,
     );
   }
 
-  searchEmployee(String employeeName) {
+  void searchEmployee(String employeeName) {
     state = state.copyWith(
       employeeSearchedFor: employeeName,
       currentEmployeesPage: null,
     );
-    fetchEmployees(page: 1);
+    fetchEmployees(page: _firstPage);
   }
 
   void setOvertimeHours(String overtimeHours) {
-    state = state.copyWith(overtimeHours: overtimeHours);
+    state = state.copyWith(
+      overtimeHours: overtimeHours,
+      currentEmployeesPage: null,
+    );
   }
 
-  selectEmployee(Employee selectedEmployee) {
-    List<Employee> employeesList = List.from(state.selectedEmployees);
-    int index = employeesList.indexWhere(
-      (element) => element.employeeName == selectedEmployee.employeeName,
+  void selectEmployee(Employee selectedEmployee) {
+    final alreadySelected = state.selectedEmployees.any(
+      (e) => e.employeeName == selectedEmployee.employeeName,
     );
-    if (index == -1) {
-      employeesList.add(selectedEmployee);
-      // ref.read(availabilityControllerProvider.notifier).assignEmployees(employeesList);
-      state = state.copyWith(selectedEmployees: employeesList);
-    }
+    if (alreadySelected) return;
+    state = state.copyWith(
+      selectedEmployees: [...state.selectedEmployees, selectedEmployee],
+      currentEmployeesPage: null,
+    );
   }
 
   void clearSelectedEmployees() {
-    state = state.copyWith(selectedEmployees: []);
+    state = state.copyWith(selectedEmployees: [], currentEmployeesPage: null);
   }
 
-  unSelectEmployee(Employee unSelectedEmployee) {
-    List<Employee> employeeList = List.from(state.selectedEmployees);
-    int index = employeeList.indexWhere(
-      (element) => element.employeeName == unSelectedEmployee.employeeName,
+  void unSelectEmployee(Employee unSelectedEmployee) {
+    final employees = [...state.selectedEmployees];
+    final index = employees.indexWhere(
+      (e) => e.employeeName == unSelectedEmployee.employeeName,
     );
-    if (index != -1) {
-      employeeList.removeAt(index);
-    }
-    state = state.copyWith(selectedEmployees: employeeList);
+    if (index != -1) employees.removeAt(index);
+    state = state.copyWith(
+      selectedEmployees: employees,
+      currentEmployeesPage: null,
+    );
   }
 
+  /// Packages: locks the remaining visit dates with the selected employees,
+  /// then clears the selection. Returns `null` when no date is left.
+  EmployeesAssignResult? assignSelectedToRemainingVisits() {
+    final availability = ref.read(availabilityControllerProvider.notifier);
+    final remaining = availability.remainingVisits;
+    if (remaining.isEmpty) return null;
+
+    availability.assignEmployees(
+      state.selectedEmployees,
+      state.serviceCategory,
+    );
+    availability.submitSelectedDays();
+    clearSelectedEmployees();
+
+    return (
+      assignedVisits: remaining.length,
+      missingVisits: availability.missingVisits,
+    );
+  }
+
+  /// Loads [page] with the current availability filters. Page 1 replaces
+  /// the list, later pages are appended. Returns the loaded employees.
   Future<List<Employee>> fetchEmployees({
     bool showLoading = true,
     required int page,
   }) async {
-    try {
-      if (showLoading) {
-        state = state.copyWith(employeesStates: RequestStates.loading);
-      }
+    final repository = ref.read(employeesRepositoryProvider);
+    final availability = ref.read(availabilityControllerProvider);
+    final requestId = ++_latestEmployeesRequest;
+    bool isOutdated() => !ref.mounted || requestId != _latestEmployeesRequest;
 
-      final employeesRepo = ref.read(employeesRepositoryProvider);
-      final availabilityController = ref.read(availabilityControllerProvider);
-      var selectedPackageState = ref.watch(
-        availabilityControllerProvider.select((value) => value.selectedPackage),
-      );
-      final selectedServiceType = ref.watch(
-        availabilityControllerProvider.select((s) => s.selectedServiceType),
-      );
-      final bool dailyService =
-          selectedPackageState?.id == 'Daily' ||
-          stringToServiceType(selectedServiceType ?? "On Call") !=
-              ServiceType.packages;
-      debugPrint("availabilityController.selectedShiftType");
-      debugPrint(availabilityController.selectedShiftType);
-      debugPrint(availabilityController.selectedPartTimeShift!);
-      final employeesData = await employeesRepo.getEmployees(
-        getEmployeesParams: GetEmployeesParams(
-          serviceType: !dailyService ? "Flexible" : 'Daily',
-          date:
-              availabilityController.generatedDates != null &&
-                  availabilityController.generatedDates!.isNotEmpty
-              ? DateFormat(
-                  'yyyy-MM-dd',
-                ).format(availabilityController.generatedDates!.first)
-              : availabilityController.selectedDate,
-          days: availabilityController.selectedDays,
-          shift:
-              // availabilityController.selectedPartTimeShift!=null?availabilityController.selectedPartTimeShift!:
-              availabilityController.selectedShiftType,
-          serviceCategory: state.serviceCategory,
-          employeeName: state.employeeSearchedFor,
-          overtimeHours: state.overtimeHours,
-          page: page,
-        ),
-      );
-      _currentPage = employeesData.pagination?.page ?? _currentPage;
-      _totalPages = employeesData.pagination?.totalPages ?? _totalPages;
-
-      if (page == 1) {
-        // _reports = List.from(response.data?.reports ?? []);
-        state = state.copyWith(
-          employees: employeesData.data,
-          currentEmployeesPage: _currentPage,
-          // setCurrentEmployeesPage: true,
-          employeesStates: RequestStates.loaded,
-          employeesMessage: '',
-        );
-      } else {
-        // _reports.addAll(response.data?.reports ?? []);
-        final newList = [...state.employees, ...employeesData.data];
-        state = state.copyWith(
-          // employees: employeesData.data,
-          employees: newList,
-          currentEmployeesPage: _currentPage,
-          // setCurrentEmployeesPage: true,
-          employeesStates: RequestStates.loaded,
-          employeesMessage: '',
-        );
-      }
-      return employeesData.data;
-      // return response.data;
-      // final orderReport = OrdersReport(
-      //   reports: _reports,
-      //   total: response.data!.total,
-      // );
-      // state = AsyncData(orderReport);
-      // return orderReport;
-    } catch (e, st) {
-      // state = AsyncError(e, st);
-      // return null;
+    if (page == _firstPage) {
+      _currentPage = _firstPage;
+      _totalPages = _firstPage;
+    }
+    if (showLoading) {
       state = state.copyWith(
-        employeesStates: RequestStates.error,
-        employeesMessage: e.toString(),
+        employees: const AsyncLoading(),
+        currentEmployeesPage: null,
+      );
+    }
+
+    final firstGeneratedDate = availability.generatedDates?.firstOrNull;
+    final params = GetEmployeesParams(
+      serviceType: availability.isDailyService
+          ? EmployeesServiceType.daily.apiValue
+          : EmployeesServiceType.flexible.apiValue,
+      date: firstGeneratedDate != null
+          ? DateFormat(_apiDateFormat).format(firstGeneratedDate)
+          : availability.selectedDate,
+      days: availability.selectedDays,
+      shift: availability.selectedShiftType,
+      serviceCategory: state.serviceCategory,
+      employeeName: state.employeeSearchedFor,
+      overtimeHours: state.overtimeHours,
+      page: page,
+    );
+
+    try {
+      final response = await repository.getEmployees(
+        getEmployeesParams: params,
+      );
+      if (isOutdated()) return [];
+
+      final employees = response.data ?? [];
+      _currentPage = response.pagination?.currentPage ?? _currentPage;
+      _totalPages = response.pagination?.totalPages ?? _totalPages;
+
+      state = state.copyWith(
+        employees: AsyncData(
+          page == _firstPage
+              ? employees
+              : [...?state.employees.value, ...employees],
+        ),
+        currentEmployeesPage: _currentPage,
+      );
+      return employees;
+    } catch (e, st) {
+      if (isOutdated()) return [];
+      state = state.copyWith(
+        employees: AsyncError(e, st),
+        currentEmployeesPage: null,
       );
       return [];
     }
-
-    // state = state.copyWith(employeesStates: RequestStates.loading);
-
-    // try {
-    //   final employeesRepo = ref.read(employeesRepositoryProvider);
-    //   final availabilityController = ref.read(availabilityControllerProvider);
-
-    //   final employeesData = await employeesRepo.getEmployees(
-    //     getEmployeesParams: GetEmployeesParams(
-    //       serviceType: availabilityController.selectedPackage?.id ?? 'Daily',
-    //       date: availabilityController.selectedDate,
-    //       days: availabilityController.selectedDays,
-    //       shift: availabilityController.selectedShiftType,
-    //       serviceCategory: state.serviceCategory,
-    //       employeeName: state.employeeSearchedFor,
-    //       page: 1,
-    //     ),
-    //   );
-
-    //   final totalPages = employeesData.pagination.totalPages;
-    //   final nextPage = totalPages > 1 ? 2 : null;
-
-    //   state = state.copyWith(
-    //     employees: employeesData.data,
-    //     currentEmployeesPage: nextPage,
-    //     // setCurrentEmployeesPage: true,
-    //     employeesStates: RequestStates.loaded,
-    //     employeesMessage: '',
-    //   );
-    // } catch (e) {
-    //   state = state.copyWith(
-    //     employeesStates: RequestStates.error,
-    //     employeesMessage: e.toString(),
-    //   );
-    // }
   }
 
-  int _currentPage = 1;
-  int _totalPages = 1;
-
+  /// Returns `false` when there is no next page or it came back empty.
   Future<bool> onLoadMoreEmployees() async {
     if (_currentPage >= _totalPages) return false;
-    final nextPage = _currentPage + 1;
-    final result = await fetchEmployees(showLoading: false, page: nextPage);
+    final result = await fetchEmployees(
+      showLoading: false,
+      page: _currentPage + 1,
+    );
     return result.isNotEmpty;
-    // final next = state.currentEmployeesPage!;
-    // // final next = state.currentEmployeesPage! + 1;
-    // // if (_isLoadingMore || next == null) return; // <-- guards
-
-    // _isLoadingMore = true;
-    // debugPrint('[Employees] load-more -> requesting page=$next');
-
-    // try {
-    //   final employeesRepo = ref.read(employeesRepositoryProvider);
-    //   final availabilityController = ref.read(availabilityControllerProvider);
-    //   debugPrint('[Employees] load-more -> requesting page=$next');
-
-    //   final employeesData = await employeesRepo.getEmployees(
-    //     getEmployeesParams: GetEmployeesParams(
-    //       serviceType: availabilityController.selectedPackage?.id ?? 'Daily',
-    //       date: availabilityController.selectedDate,
-    //       days: availabilityController.selectedDays,
-    //       shift: availabilityController.selectedShiftType,
-    //       serviceCategory: state.serviceCategory,
-    //       employeeName: state.employeeSearchedFor,
-    //       page: next!,
-    //     ),
-    //   );
-
-    //   int? nextPage;
-    //   //if we reach the limit or not ?
-    //   if (employeesData.pagination.totalPages > employeesData.pagination.page) {
-    //     nextPage = employeesData.pagination.page + 1;
-    //   } else {
-    //     nextPage = null;
-    //   }
-    //   state = state.copyWith(
-    //     employees: [...state.employees, ...employeesData.data],
-    //     currentEmployeesPage: nextPage,
-    //     setCurrentEmployeesPage: true,
-    //     employeesStates: RequestStates.loaded,
-    //   );
-    //   // if (employeesData.data.isEmpty)
-    // } catch (e) {
-    //   state = state.copyWith(
-    //     employeesStates: RequestStates.error,
-    //     employeesMessage: e.toString(),
-    //   );
-    // }
   }
-
-  //   Future<void> onLoadMoreEmployees() async {
-  //     debugPrint('[onLoadMore] page=${state.currentEmployeesPage}');
-  //   // hard guards
-  //   if (_isLoadingMore) return;
-  //     debugPrint('onLoadMoreEmployees called2');
-
-  //   final next = state.currentEmployeesPage;
-  //   if (next == null) return;
-  //     debugPrint('onLoadMoreEmployees called3');
-
-  //   _isLoadingMore = true;
-  //   try {
-  //     final employeesRepo = ref.read(employeesRepositoryProvider);
-  //     final availability = ref.read(availabilityControllerProvider);
-
-  //     final resp = await employeesRepo.getEmployees(
-  //       getEmployeesParams: GetEmployeesParams(
-  //         serviceType: availability.selectedPackage?.id ?? 'Daily',
-  //         date: availability.selectedDate,
-  //         days: availability.selectedDays,
-  //         shift: availability.selectedShiftType,
-  //         serviceCategory: state.serviceCategory,
-  //         employeeName: state.employeeSearchedFor,
-  //         page: next,
-  //       ),
-  //     );
-
-  //     // compute next page safely
-  //     final p = resp.pagination.page;
-  //     final total = resp.pagination.totalPages;
-  //     final newNext = (total > p) ? p + 1 : null;
-
-  //     state = state.copyWith(
-  //       employees: [...state.employees, ...resp.data],
-  //       currentEmployeesPage: newNext,
-  //       // keep overall state as loaded; don't flip to loading/error for load-more
-  //       employeesStates: RequestStates.loaded,
-  //       employeesMessage: '',
-  //     );
-  //   } catch (e) {
-  //     // keep existing list; optionally stash the error message
-  //     state = state.copyWith(employeesMessage: e.toString());
-  //   } finally {
-  //     _isLoadingMore = false;
-  //   }
-  // }
 }

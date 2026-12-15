@@ -1,53 +1,29 @@
-// home_repository.dart
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hcs/features/Home/Availability/data/datasources/availability_remote_datasource.dart';
 import 'package:hcs/features/Home/Availability/data/models/packages_model.dart';
-import 'package:hcs/src/constants/api_constance.dart';
+import 'package:hcs/src/network/exception/dio_exceptions.dart';
 import 'package:hcs/src/network/services/dio_client.dart';
-import 'package:hcs/src/network/services/network_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'availability_repo.g.dart';
 
 @Riverpod(keepAlive: true)
 AvailabilityRepository availabilityRepository(Ref ref) =>
-    AvailabilityRepository(ref.watch(networkServiceProvider()));
+    AvailabilityRepository(
+      AvailabilityRemoteDatasource(ref.watch(networkServiceProvider)),
+    );
 
 class AvailabilityRepository {
-  final NetworkService _networkService;
+  AvailabilityRepository(this._remoteDatasource);
 
-  AvailabilityRepository(this._networkService);
+  final AvailabilityRemoteDatasource _remoteDatasource;
 
-  // Future<bool> addCustomer({required AddCustomerParams params}) async {
-  //   var formData = FormData.fromMap({
-  //     'customer_type': params.customerType,
-  //     'customer_name': params.customerName,
-  //     'customer_qid': params.customerQid,
-  //     'customer_phone': params.customerPhone,
-  //   });
-  //   final response = await _networkService.post(
-  //     ApiConstance.addCustomers,
-  //     formData,
-  //   );
+  static const String _getPackagesError = 'Failed to Get Packages';
 
-  //   // final data = json.encode(response.data);
-
-  //   if (response.statusCode == 200) {
-  //     return true;
-  //   } else {
-  //     throw Exception(response.message ?? 'Failed to Add Customers');
-  //   }
-  // }
-
-  Future<PackagesType> getPackages() async {
-    final response = await _networkService.get(ApiConstance.getPackages);
-    // final data = json.encode(response.data);
-
-    if (response.statusCode == 200) {
-      // final jsonString = json.encode(response.data);
-      return PackagesType.fromJson(response.data);
-    } else {
-      throw Exception(response.message ?? 'Failed to Get Packages');
+  Future<List<PackagesData>> getPackages() async {
+    final result = await _remoteDatasource.getPackages();
+    if (!result.hasSucceeded) {
+      throw AppException(result.message ?? _getPackagesError);
     }
+    return result.data ?? [];
   }
 }

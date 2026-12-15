@@ -6,25 +6,58 @@ part of 'submit_service_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$submitServiceControllerHash() =>
-    r'bd20104679626db1e3bb884fe85b3be00d113ae2';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [SubmitServiceController].
 @ProviderFor(SubmitServiceController)
-final submitServiceControllerProvider =
-    AutoDisposeNotifierProvider<
-      SubmitServiceController,
-      SubmitServiceState
-    >.internal(
-      SubmitServiceController.new,
-      name: r'submitServiceControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$submitServiceControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final submitServiceControllerProvider = SubmitServiceControllerProvider._();
 
-typedef _$SubmitServiceController = AutoDisposeNotifier<SubmitServiceState>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class SubmitServiceControllerProvider
+    extends $NotifierProvider<SubmitServiceController, SubmitServiceState> {
+  SubmitServiceControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'submitServiceControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$submitServiceControllerHash();
+
+  @$internal
+  @override
+  SubmitServiceController create() => SubmitServiceController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubmitServiceState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubmitServiceState>(value),
+    );
+  }
+}
+
+String _$submitServiceControllerHash() =>
+    r'89c6540e3cd171acbe7b33a4c75143d63a5c06d0';
+
+abstract class _$SubmitServiceController extends $Notifier<SubmitServiceState> {
+  SubmitServiceState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SubmitServiceState, SubmitServiceState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SubmitServiceState, SubmitServiceState>,
+              SubmitServiceState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

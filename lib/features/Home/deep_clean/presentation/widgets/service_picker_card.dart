@@ -1,6 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/features/Home/deep_clean/domain/models/service_item_model.dart';
+import 'package:hcs/features/Home/deep_clean/presentation/utils/deep_clean_strings.dart';
+import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class ServicePickerCard extends StatefulWidget {
   final List<ServiceItemModel> services;
@@ -21,6 +25,12 @@ class ServicePickerCard extends StatefulWidget {
 }
 
 class _ServicePickerCardState extends State<ServicePickerCard> {
+  static const double _shadowAlpha = .05;
+  static const double _shadowBlur = 6;
+  static const double _removeIconSize = 18;
+  static const double _scrollbarThickness = 5;
+  static const double _scrollbarRadius = 4;
+
   bool _open = false;
   final _searchCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
@@ -33,25 +43,35 @@ class _ServicePickerCardState extends State<ServicePickerCard> {
   }
 
   List<ServiceItemModel> get _filtered {
-    final q = _searchCtrl.text.trim().toLowerCase();
-    if (q.isEmpty) return widget.services;
-    return widget.services.where((s) {
-      return s.itemName.toLowerCase().contains(q) ||
-          s.itemCode.toLowerCase().contains(q);
-    }).toList();
+    final query = _searchCtrl.text.trim().toLowerCase();
+    if (query.isEmpty) return widget.services;
+    return widget.services
+        .where(
+          (s) =>
+              s.itemName.toLowerCase().contains(query) ||
+              s.itemCode.toLowerCase().contains(query),
+        )
+        .toList();
+  }
+
+  void _select(ServiceItemModel service) {
+    widget.onChanged(service);
+    _searchCtrl.text = service.itemName;
+    setState(() => _open = false);
+    FocusScope.of(context).unfocus();
   }
 
   @override
   Widget build(BuildContext context) {
     final selected = widget.selected;
+    final filtered = _filtered;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ---- Search / selected field ----
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.white,
             borderRadius: BorderRadius.circular(8.r),
           ),
           padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -65,113 +85,78 @@ class _ServicePickerCardState extends State<ServicePickerCard> {
                   onChanged: (_) => setState(() => _open = true),
                   decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText: selected == null
-                        ? 'Search service...'
-                        : selected.itemName,
-                    hintStyle: TextStyle(
+                    hintText:
+                        selected?.itemName ??
+                        DeepCleanStrings.searchService.tr(),
+                    hintStyle: AppTextStyle.instrumentSansRegular14.copyWith(
                       color: selected == null
-                          ? Colors.grey.shade600
-                          : Colors.black,
+                          ? AppColors.grey600
+                          : AppColors.black,
                     ),
                   ),
                 ),
               ),
               IconButton(
                 icon: Icon(
-                  _open
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
+                  _open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                 ),
                 onPressed: () => setState(() => _open = !_open),
               ),
               if (widget.onRemove != null)
                 IconButton(
-                  icon: const Icon(Icons.close, size: 18),
-                  color: Colors.grey,
+                  icon: const Icon(Icons.close, size: _removeIconSize),
+                  color: AppColors.materialGrey,
                   onPressed: widget.onRemove,
                 ),
             ],
           ),
         ),
-
-        // ---- Dropdown panel ----
         if (_open) ...[
           8.verticalSpace,
           Container(
             constraints: BoxConstraints(maxHeight: 240.h),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(8.r),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(.05),
-                  blurRadius: 6,
+                  color: AppColors.black.withValues(alpha: _shadowAlpha),
+                  blurRadius: _shadowBlur,
                 ),
               ],
             ),
-            child: _filtered.isEmpty
+            child: filtered.isEmpty
                 ? Padding(
                     padding: EdgeInsets.all(16.w),
-                    child: const Text('No results'),
+                    child: Text(DeepCleanStrings.noResults.tr()),
                   )
                 : Scrollbar(
                     controller: _scrollCtrl,
-                    thumbVisibility: true,   // always show
+                    thumbVisibility: true,
                     trackVisibility: true,
-                    interactive: true,       // 🟢 draggable thumb
-                    thickness: 5,
-                    radius: const Radius.circular(4),
+                    interactive: true,
+                    thickness: _scrollbarThickness,
+                    radius: const Radius.circular(_scrollbarRadius),
                     child: ListView.separated(
                       controller: _scrollCtrl,
                       padding: EdgeInsets.only(
-                        top: 4.h, bottom: 4.h, left: 0, right: 8.w,
+                        top: 4.h,
+                        bottom: 4.h,
+                        left: 0,
+                        right: 8.w,
                       ),
                       shrinkWrap: true,
-                      itemCount: _filtered.length,
-                      separatorBuilder: (_, __) =>
-                          Divider(height: 1, color: Colors.grey.shade200),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const Divider(
+                        height: 1,
+                        color: AppColors.deepCleanGrey200,
+                      ),
                       itemBuilder: (context, i) {
-                        final s = _filtered[i];
-                        final isSelected =
-                            selected?.itemCode == s.itemCode;
-                        return InkWell(
-                          onTap: () {
-                            widget.onChanged(s);
-                            _searchCtrl.text = s.itemName;
-                            setState(() => _open = false);
-                            FocusScope.of(context).unfocus();
-                          },
-                          child: Container(
-                            color: isSelected
-                                ? Theme.of(context)
-                                    .primaryColor
-                                    .withOpacity(.06)
-                                : null,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 14.w,
-                              vertical: 10.h,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  s.itemName,
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                2.verticalSpace,
-                                Text(
-                                  s.itemCode,
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: Colors.grey.shade600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                        final service = filtered[i];
+                        return _ServicePickerCardOption(
+                          service: service,
+                          isSelected: selected?.itemCode == service.itemCode,
+                          onTap: () => _select(service),
                         );
                       },
                     ),
@@ -179,6 +164,46 @@ class _ServicePickerCardState extends State<ServicePickerCard> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ServicePickerCardOption extends StatelessWidget {
+  const _ServicePickerCardOption({
+    required this.service,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  static const double _selectedAlpha = .06;
+
+  final ServiceItemModel service;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        color: isSelected
+            ? AppColors.primary.withValues(alpha: _selectedAlpha)
+            : null,
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(service.itemName, style: AppTextStyle.poppinsSemiBold14),
+            2.verticalSpace,
+            Text(
+              service.itemCode,
+              style: AppTextStyle.poppinsRegular12.copyWith(
+                color: AppColors.grey600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

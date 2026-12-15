@@ -7,89 +7,99 @@ import 'package:hcs/gen/assets.gen.dart';
 import 'package:hcs/src/enums/service_type.dart';
 import 'package:hcs/src/manager/app_strings.dart';
 import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class PaymentMethodChips extends ConsumerWidget {
-  PaymentMethodChips({super.key});
-
-  final List<String> _options = [
-    PaymentMethod.skipCash,
-    PaymentMethod.cash,
-  ].map((type) => paymentMethodToString(type)).toList();
-
-  final List<SvgGenImage> _image = [
-    Assets.images.creditCard,
-    Assets.images.cash,
-  ];
+  const PaymentMethodChips({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-
-    var paymentMethodState = ref.watch(
+    final selectedPaymentMethod = ref.watch(
       driversPaymentControllerProvider.select(
-        (value) => value.selectedPaymentMethod,
+        (state) => state.selectedPaymentMethod,
       ),
     );
-    final notifier = ref.read(driversPaymentControllerProvider.notifier);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-
       children: [
         Text(
-          context.tr(AppStrings.paymentMethod),
-          style: Theme.of(context).textTheme.displayMedium,
+          AppStrings.paymentMethod.tr(),
+          style: AppTextStyle.poppinsMedium16,
         ),
         16.verticalSpace,
         Wrap(
           spacing: 19.w,
           runSpacing: 16.h,
-          children: List.generate(_options.length, (i) {
-            final bool isSelected = _options[i] == paymentMethodState;
-            return Consumer(
-              builder: (context, ref, child) {
-                return GestureDetector(
-                  onTap: () {
-                    notifier.selectPaymentMethod(_options[i]);
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      // horizontal: 40.w,
-                      vertical: 10.h,
-                    ),
-                    alignment: Alignment.center,
-                    width: 155.w,
-                    height: 115.h,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Colors.white
-                          : AppColors.unSelectedGrey,
-                      border: isSelected
-                          ? Border.all(color: AppColors.blueText, width: 0.5)
-                          : null,
-                      borderRadius: BorderRadius.circular(8.r),
-                    ),
-                    child: Column(
-                      children: [
-                        _image[i].svg(),
-                        12.verticalSpace,
-                        Text(
-                          _options[i],
-                          style: Theme.of(context).textTheme.bodyMedium!
-                              .copyWith(
-                                color: isSelected
-                                    ? AppColors.blackText
-                                    : AppColors.unSelectedText,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            );
-          }),
+          children: [
+            for (final method in PaymentMethod.values)
+              _PaymentMethodChip(
+                method: method,
+                isSelected: method == selectedPaymentMethod,
+                onTap: () => ref
+                    .read(driversPaymentControllerProvider.notifier)
+                    .selectPaymentMethod(method),
+              ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _PaymentMethodChip extends StatelessWidget {
+  const _PaymentMethodChip({
+    required this.method,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  static const double _selectedBorderWidth = 0.5;
+
+  final PaymentMethod method;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  SvgGenImage get _image => switch (method) {
+    PaymentMethod.skipCash => Assets.images.creditCard,
+    PaymentMethod.cash => Assets.images.cash,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 10.h),
+        alignment: Alignment.center,
+        width: 155.w,
+        height: 115.h,
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.white : AppColors.unSelectedGrey,
+          border: isSelected
+              ? Border.all(
+                  color: AppColors.blueText,
+                  width: _selectedBorderWidth,
+                )
+              : null,
+          borderRadius: BorderRadius.circular(8.r),
+        ),
+        child: Column(
+          children: [
+            _image.svg(),
+            12.verticalSpace,
+            Text(
+              method.labelKey.tr(),
+              style: AppTextStyle.poppinsRegular16.copyWith(
+                color: isSelected
+                    ? AppColors.blackText
+                    : AppColors.unSelectedText,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

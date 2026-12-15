@@ -1,20 +1,28 @@
-
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
 import 'package:hcs/features/Home/Availability/data/models/packages_model.dart';
+import 'package:hcs/features/Home/Availability/data/models/week_day.dart';
 import 'package:hcs/features/Home/Availability/data/repositories/availability_repo.dart';
 import 'package:hcs/features/Home/Availability/presentation/controllers/service_config_state.dart';
 import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
-import 'package:hcs/src/enums/request_state.dart';
+import 'package:hcs/features/Home/Employees/data/models/order_summary.dart';
 import 'package:hcs/src/enums/service_type.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../Employees/data/models/order_summary.dart';
-
 part 'availability_controller.g.dart';
 
+/// Central booking state: service type, package, shift, dates, week days and
+/// the Packages visits (generated / assigned dates and employees per date).
 @riverpod
 class AvailabilityController extends _$AvailabilityController {
+  static const String _apiDateFormat = 'yyyy-MM-dd';
+  static const String _weekdayFormat = 'EEEE';
+  static const String _partShiftMarker = 'Part';
+
+  /// Maximum number of days scanned when generating visit dates.
+  static const int _maxScannedDays = 365;
+
+  int _latestPackagesRequest = 0;
+
   @override
   ServiceConfigState build() => const ServiceConfigState();
 
@@ -24,19 +32,26 @@ class AvailabilityController extends _$AvailabilityController {
   int get assignedDatesCount => state.assignedDates?.length ?? 0;
   bool get hasRemainingDates => remainingVisits.isNotEmpty;
 
-  int get requiredVisits =>
-     state.selectedPackage?.numberOfVisits  ?? 0;
+  int get requiredVisits => state.selectedPackage?.numberOfVisits ?? 0;
 
   int get selectedDatesCount => state.generatedDates?.length ?? 0;
 
-  int get missingVisits => (requiredVisits - assignedDatesCount);
+  int get missingVisits => requiredVisits - assignedDatesCount;
 
   bool get hasUnassignedVisits => missingVisits > 0;
+
+  /// Generated dates that are not assigned yet.
+  List<DateTime> get remainingVisits {
+    final assigned = state.assignedDates ?? [];
+    final generated = state.generatedDates ?? [];
+    return generated
+        .where((d) => !assigned.any((a) => _isSameDay(a, d)))
+        .toList();
+  }
 
   // ------------------------------------------------
   // SELECTORS
   // ------------------------------------------------
-
   void selectService(String selectedServiceType) {
     state = state.copyWith(selectedServiceType: selectedServiceType);
   }
@@ -61,76 +76,82 @@ class AvailabilityController extends _$AvailabilityController {
     _generateDates();
   }
 
+  /// [partTimeShift] is `Morning Shift` or `Evening Shift`.
   void selectPartTimeShift(String partTimeShift) {
-    // partTimeShift => "morning" OR "evening"
+    state = state.copyWith(selectedPartTimeShift: partTimeShift);
+  }
 
-    state = state.copyWith(
-      // selectedShiftType: "Part Time ($partTimeShift)",
-      selectedPartTimeShift: partTimeShift,
-    );
-  debugPrint(
-        "selectedShiftType : ${state.selectedShiftType} → $partTimeShift}}",
-      );
-    // regenerate dates based on PT rules
-    // _generateDates();
-
-    // refresh employees
-    // ref.read(employeesControllerProvider.notifier).fetchEmployees(page: 1);
+  void selectVisitDate(DateTime date) {
+    state = state.copyWith(selectedVisitDate: date);
   }
 
   // ------------------------------------------------
   // DAY SELECTION
   // ------------------------------------------------
   void toggleDaySelection(String day) {
-    final List<String> days = [...state.selectedDays];
-
-    if (days.contains(day)) {
-      days.remove(day);
-    } else {
-      days.add(day);
-    }
-
+    final days = [...state.selectedDays];
+    // removes only the first occurrence (the list can hold duplicates)
+    if (!days.remove(day)) days.add(day);
     state = state.copyWith(selectedDays: days);
-    debugPrint('[toggleDaySelection] selectedDays updated -> $days');
-
     _generateDates();
   }
-void resetSelectedDays() {
-  state = state.copyWith(
-    selectedDays: [],
-    generatedDates: [],
-    firstVisitDate: '',
-    lastVisitDate: '',
-  );
-}
-void submitSelectedDays(){
-  state=state.copyWith(submitOrderSelectedDays: [...state.selectedDays]);
-  state=state.copyWith(selectedDays: []);
-}
+
+  void resetSelectedDays() {
+    state = state.copyWith(
+      selectedDays: [],
+      generatedDates: [],
+      firstVisitDate: '',
+      lastVisitDate: '',
+    );
+  }
+
+  void submitSelectedDays() {
+    state = state.copyWith(
+      submitOrderSelectedDays: [...state.selectedDays],
+      selectedDays: [],
+    );
+  }
+
+  void selectDayFromDate(DateTime date) {
+    final day = _weekdayName(date);
+    final newDays = (state.generatedDates ?? [])
+        .map(_weekdayName)
+        .toSet()
+        .toList();
+    // do not override existing user selections
+    if (!state.selectedDays.contains(day) && newDays.isNotEmpty) {
+      state = state.copyWith(selectedDays: [...state.selectedDays, day]);
+    }
+  }
+
+  /// Sets the selected days from [dates]. The last date's day is appended a
+  /// second time (kept as is).
+  void updateSelectedDaysFromDates(List<DateTime> dates) {
+    final lastDay = dates.lastOrNull;
+    if (lastDay == null) return;
+    final newDays = dates.map(_weekdayName).toSet().toList();
+    state = state.copyWith(selectedDays: [...newDays, _weekdayName(lastDay)]);
+  }
+
   // ------------------------------------------------
   // AUTO GENERATE DATES
   // ------------------------------------------------
+  /// Starting the day after [ServiceConfigState.selectedDate], takes every
+  /// day whose week day is selected until the package visits are reached
+  /// (at most [_maxScannedDays] days). Assigned dates are kept.
   void _generateDates() {
     final days = state.selectedDays;
     final visits = requiredVisits;
-    debugPrint(
-      '*******[_generateDates] selectedDays=$days requiredVisits=$visits *******',
-    );
 
     if (days.isEmpty || visits == 0) {
       state = state.copyWith(generatedDates: []);
-      debugPrint(
-        '[_generateDates] no days or no visits -> cleared generatedDates',
-      );
-
       return;
     }
 
-    final base = DateFormat('yyyy-MM-dd').parse(state.selectedDate);
+    final base = DateFormat(_apiDateFormat).tryParse(state.selectedDate);
+    if (base == null) return;
 
-    DateTime start = base;
-
-    final assigned = (state.assignedDates ?? []).toList()..sort();
+    final assigned = [...?state.assignedDates]..sort();
     final slotsNeeded = visits - assigned.length;
     if (slotsNeeded <= 0) {
       // All slots filled, only show assigned
@@ -139,33 +160,26 @@ void submitSelectedDays(){
         firstVisitDate: assigned.isNotEmpty ? format(assigned.first) : '',
         lastVisitDate: assigned.isNotEmpty ? format(assigned.last) : '',
       );
-      debugPrint(
-        '[_generateDates] All slots filled, showing only assigned dates',
-      );
       return;
     }
-    int safety = 0;
-    // DateTime current = assigned.isNotEmpty ? assigned.last : base;
-    DateTime current =  base;
 
-    List<DateTime> newDates = [];
+    var scannedDays = 0;
+    var current = base;
+    final newDates = <DateTime>[];
 
-    while (newDates.length < slotsNeeded && safety < 365) {
+    while (newDates.length < slotsNeeded && scannedDays < _maxScannedDays) {
       current = current.add(const Duration(days: 1));
-      final weekdayName = _weekdayToString(current.weekday);
+      final weekdayName = WeekDay.fromWeekday(current.weekday).apiValue;
 
       if (days.contains(weekdayName)) {
-        // Skip if already assigned
         final isAssigned = assigned.any((d) => _isSameDay(d, current));
         if (!isAssigned && !_partTimeConflict(current)) {
           newDates.add(current);
-          debugPrint('[_generateDates] Generated new date: ${format(current)}');
         }
       }
-      safety++;
+      scannedDays++;
     }
 
-    // Combine assigned + new generated dates
     final combined = [...assigned, ...newDates]..sort();
 
     state = state.copyWith(
@@ -173,100 +187,27 @@ void submitSelectedDays(){
       firstVisitDate: combined.isNotEmpty ? format(combined.first) : '',
       lastVisitDate: combined.isNotEmpty ? format(combined.last) : '',
     );
-
-    debugPrint(
-      '[_generateDates] Final: total=${combined.length} (assigned=${assigned.length} + generated=${newDates.length})',
-    );
-    debugPrint(
-      '[_generateDates] Dates: ${combined.map((d) => format(d)).toList()}',
-    );
-    //   if (assigned.isNotEmpty) {
-    //     // last assigned date
-    //     start = assigned.last;
-    //     debugPrint(
-    //       '[_generateDates] starting after last assigned date: ${format(start)}',
-    //     );
-    //   } else {
-    //     debugPrint(
-    //       '[_generateDates] starting from base selectedDate: ${format(base)}',
-    //     );
-    //   }
-
-    // DateTime current = assigned.isNotEmpty ? assigned.last : base;
-
-    //   // result starts with existing assigned dates so they remain locked
-    //   List<DateTime> result = List<DateTime>.from(assigned);
-
-    //   while (result.length < visits) {
-    //     current = current.add(const Duration(days: 1));
-    //     final weekdayName = _weekdayToString(current.weekday);
-
-    //     if (days.contains(weekdayName)) {
-    //       // prevent duplicates
-    //       final exists = result.any((d) => _isSameDay(d, current));
-    //       if (!exists && !_partTimeConflict(current)) {
-    //         result.add(current);
-    //         debugPrint(
-    //           '[_generateDates] added generated date: ${format(current)}',
-    //         );
-    //       }
-    //     }
-    //     if (current.difference(start).inDays > 365) {
-    //       debugPrint('[_generateDates] safety break after 365 days');
-    //       break;
-    //     }
-    //   }
-
-    //   result.sort();
-
-    //   state = state.copyWith(
-    //     generatedDates: result,
-    //     firstVisitDate: result.isNotEmpty ? format(result.first) : '',
-    //   lastVisitDate: result.isNotEmpty ? format(result.last) : '',
-    //   );
-    //     debugPrint('[ _generateDates ] final generatedDates: ${result.map((d)=>format(d)).toList()}');
   }
 
   OrderSummary buildOrderSummary() {
-    final assignedDates = state.assignedDates ?? [];
+    final assignedDates = [...?state.assignedDates]..sort();
     final employeesMap = state.assignedEmployeesPerDate ?? {};
     final shiftMap = state.assignedShiftPerDate ?? {};
-    assignedDates.sort((a, b) => a.compareTo(b));
-    final dates = state.generatedDates ?? [];
 
-    List<VisitSummary> visits = [];
-    employeesMap.forEach((date, employees) {
-      debugPrint(
-        "EMPLOYEE FUN: $date → ${employees.map((e) => e.employeeName).join(', ')}",
-      );
-    });
-    for (int i = 0; i < assignedDates.length; i++) {
-      final date = assignedDates[i];
-      final key = format(date);
-  debugPrint(
-        "selectedShiftType FUN: $date → ${shiftMap[key]}}",
-      );
-      visits.add(
+    final visits = [
+      for (final (index, date) in assignedDates.indexed)
         VisitSummary(
-          visitNumber: i + 1,
+          visitNumber: index + 1,
           date: date,
-          serviceCategory: state.assignedServiceCategory?[key] ?? "kk",
-          shiftType: shiftMap[key] ?? state.selectedShiftType,
-          employees: employeesMap[key] ?? [],
+          serviceCategory: state.assignedServiceCategory?[format(date)] ?? '',
+          shiftType: shiftMap[format(date)] ?? state.selectedShiftType,
+          employees: employeesMap[format(date)] ?? [],
         ),
-      );
-    }
-    debugPrint('[buildOrderSummary] visits:');
-    for (final v in visits) {
-      debugPrint(
-        '  visit ${v.visitNumber}: ${format(v.date)} shift=${v.shiftType} employees=${v.employees.map((e) => e.employeeName).toList()}',
-      );
-    }
+    ];
 
-    debugPrint("?????????????");
     return OrderSummary(
-      serviceCategory: state.selectedServiceType ?? "",
-      serviceType: state.selectedPackage?.id ?? "",
+      serviceCategory: state.selectedServiceType ?? '',
+      serviceType: state.selectedPackage?.id ?? '',
       shiftType: state.selectedShiftType,
       visits: visits,
     );
@@ -276,7 +217,7 @@ void submitSelectedDays(){
   // MANUAL DATE MANAGEMENT
   // ------------------------------------------------
   bool tryAddManualDate(DateTime date) {
-    final list = List<DateTime>.from(state.generatedDates ?? []);
+    final list = [...?state.generatedDates];
 
     // cannot exceed required visits
     if (list.length >= requiredVisits) return false;
@@ -287,57 +228,140 @@ void submitSelectedDays(){
     // part-time rule: can't add two visits same day
     if (_partTimeConflict(date)) return false;
 
-    list.add(date);
-    list.sort();
-
-    state = state.copyWith(generatedDates: list);
+    state = state.copyWith(generatedDates: [...list, date]..sort());
     return true;
   }
 
   void removeGeneratedDate(DateTime date) {
-    final list = List<DateTime>.from(state.generatedDates ?? []);
-    list.removeWhere((d) => _isSameDay(d, date));
-
-    state = state.copyWith(generatedDates: list);
-  }
-
-  // number of visits left to select
-  List<DateTime> get remainingVisits {
-    final assigned = state.assignedDates ?? [];
-    final generated = state.generatedDates ?? [];
-    // remove already assigned dates
-    return generated
-        .where((d) => !assigned.any((a) => _isSameDay(a, d)))
-        .toList();
-  }
-
- void selectDayFromDate(DateTime date) {
-  final day = DateFormat('EEEE').format(date).toLowerCase();
- final newDays = state.generatedDates!
-        .map((d) => DateFormat('EEEE').format(d).toLowerCase())
-        .toSet()
-        .toList();
-  // do not override existing user selections
-  if (!state.selectedDays.contains(day)&newDays.isNotEmpty) {
     state = state.copyWith(
-      selectedDays: [...state.selectedDays, day],
+      generatedDates: (state.generatedDates ?? [])
+          .where((d) => !_isSameDay(d, date))
+          .toList(),
     );
   }
-}
 
-  void updateSelectedDaysFromDates(List<DateTime> dates) {
-    // convert weekdays to lowercase strings
-     String? day;
-  for (final d in dates) {
+  /// Replaces the unassigned dates with the calendar selection, capped at the
+  /// remaining slots.
+  void updateManualSelection(List<DateTime> selected) {
+    final assigned = state.assignedDates ?? [];
+    final slotsLeft = requiredVisits - assigned.length;
 
-   day = DateFormat('EEEE').format(d).toLowerCase();
+    var clean =
+        selected
+            .where(
+              (d) =>
+                  !_partTimeConflict(d) &&
+                  !assigned.any((a) => _isSameDay(a, d)),
+            )
+            .toSet()
+            .toList()
+          ..sort();
+    if (clean.length > slotsLeft) {
+      clean = clean.take(slotsLeft).toList();
+    }
+    state = state.copyWith(generatedDates: [...assigned, ...clean]..sort());
+    updateSelectedDaysFromDates(selected);
   }
-    final newDays = dates
-        .map((d) => DateFormat('EEEE').format(d).toLowerCase())
-        .toSet()
-        .toList();
 
-    state = state.copyWith(selectedDays:  [...newDays, day!]);
+  // ------------------------------------------------
+  // EMPLOYEES PER DATE
+  // ------------------------------------------------
+  /// Locks the remaining dates with [employees] (or the employees already
+  /// added to those dates) and [serviceCategory].
+  void assignEmployees(List<Employee> employees, String serviceCategory) {
+    final remaining = remainingVisits;
+    if (remaining.isEmpty) return;
+
+    final assignedEmployees = {...?state.assignedEmployeesPerDate};
+    final assignedShift = {...?state.assignedShiftPerDate};
+    final assignedServiceCategory = {...?state.assignedServiceCategory};
+    final shift = state.selectedShiftType.contains(_partShiftMarker)
+        ? state.selectedPartTimeShift ?? ''
+        : state.selectedShiftType;
+
+    for (final date in remaining) {
+      final key = format(date);
+      if (assignedEmployees[key]?.isEmpty ?? true) {
+        assignedEmployees[key] = employees;
+      }
+      assignedShift[key] = shift;
+      assignedServiceCategory[key] = serviceCategory;
+    }
+
+    state = state.copyWith(
+      assignedDates: [...?state.assignedDates, ...remaining]..sort(),
+      assignedEmployeesPerDate: assignedEmployees,
+      assignedShiftPerDate: assignedShift,
+      assignedServiceCategory: assignedServiceCategory,
+      generatedDates: (state.generatedDates ?? [])
+          .where((d) => !remaining.any((r) => _isSameDay(r, d)))
+          .toList(),
+    );
+  }
+
+  void addEmployeeToCurrentDates(Employee employee) {
+    final currentDates = remainingVisits;
+    final updatedEmployeesMap = {...?state.assignedEmployeesPerDate};
+
+    for (final date in currentDates) {
+      final key = format(date);
+      final list = updatedEmployeesMap[key] ?? [];
+      if (!list.any((e) => e.employeeName == employee.employeeName)) {
+        updatedEmployeesMap[key] = [...list, employee];
+      }
+    }
+
+    state = state.copyWith(
+      assignedEmployeesPerDate: updatedEmployeesMap,
+      assignedShiftPerDate: {
+        ...?state.assignedShiftPerDate,
+        for (final d in currentDates) format(d): state.selectedShiftType,
+      },
+    );
+  }
+
+  void removeEmployeeFromCurrentDates(Employee employee) {
+    final updatedEmployeesMap = {...?state.assignedEmployeesPerDate};
+
+    for (final date in remainingVisits) {
+      final key = format(date);
+      updatedEmployeesMap[key] = (updatedEmployeesMap[key] ?? [])
+          .where((e) => e.name != employee.name)
+          .toList();
+    }
+
+    state = state.copyWith(assignedEmployeesPerDate: updatedEmployeesMap);
+  }
+
+  // ------------------------------------------------
+  // RESET
+  // ------------------------------------------------
+  void cleanAfterApply() {
+    state = state.copyWith();
+  }
+
+  void resetSelectionsOnFilterChange() {
+    state = state.copyWith(selectedDays: []);
+  }
+
+  /// Clears dates, days and assignments. Service type, shift, part-time
+  /// shift, package and visit date are kept.
+  void resetAllSelections() {
+    state = state.copyWith(
+      selectedDays: [],
+      selectedDate: '',
+      generatedDates: [],
+      firstVisitDate: '',
+      lastVisitDate: '',
+      assignedDates: [],
+      assignedEmployeesPerDate: {},
+      assignedShiftPerDate: {},
+      assignedServiceCategory: {},
+    );
+  }
+
+  void resetAll() {
+    state = build();
   }
 
   // ------------------------------------------------
@@ -346,38 +370,23 @@ void submitSelectedDays(){
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  String _weekdayToString(int w) {
-    switch (w) {
-      case DateTime.sunday:
-        return 'sunday';
-      case DateTime.monday:
-        return 'monday';
-      case DateTime.tuesday:
-        return 'tuesday';
-      case DateTime.wednesday:
-        return 'wednesday';
-      case DateTime.thursday:
-        return 'thursday';
-      case DateTime.friday:
-        return 'friday';
-      case DateTime.saturday:
-        return 'saturday';
-      default:
-        return 'sunday';
-    }
-  }
+  /// Lowercase English week day of [date] (formatted with the current locale).
+  String _weekdayName(DateTime date) =>
+      DateFormat(_weekdayFormat).format(date).toLowerCase();
 
   bool _partTimeConflict(DateTime date) {
     if (!state.isPartTime) return false;
     return (state.generatedDates ?? []).any((d) => _isSameDay(d, date));
   }
 
-  String format(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+  String format(DateTime d) => DateFormat(_apiDateFormat).format(d);
+
+  /// Used only by the unused `DaysSelectionScreen`. Compares capitalized day
+  /// names with the lowercase [ServiceConfigState.selectedDays] (kept as is).
   void calculateVisitDates() {
     final pkg = state.selectedPackage;
     final selectedDays = state.selectedDays;
 
-    // no package or no selected days = nothing to calculate
     if (pkg == null || selectedDays.isEmpty) {
       state = state.copyWith(
         generatedDates: [],
@@ -386,334 +395,81 @@ void submitSelectedDays(){
       );
       return;
     }
-    String weekdayName(DateTime date) {
-      return DateFormat('EEEE').format(date);
-    }
 
-    final requiredVisits = pkg.numberOfVisits  ?? 0;
+    final requiredVisits = pkg.numberOfVisits ?? 0;
     if (requiredVisits == 0) return;
 
-    final today = DateTime.now();
-    List<DateTime> generated = [];
-
-    DateTime current = today;
+    final generated = <DateTime>[];
+    var current = DateTime.now();
 
     while (generated.length < requiredVisits) {
-      // Check if current day name is selected
-      final weekdayName = DateFormat(
-        'EEEE',
-      ).format(current); // Sunday, Monday...
-      final isMatch = selectedDays.contains(weekdayName);
-
-      if (isMatch) {
+      final weekdayName = DateFormat(_weekdayFormat).format(current);
+      if (selectedDays.contains(weekdayName)) {
         generated.add(DateTime(current.year, current.month, current.day));
       }
-
       current = current.add(const Duration(days: 1));
     }
 
-    // final output
     generated.sort();
 
     state = state.copyWith(
       generatedDates: generated,
-      firstVisitDate: DateFormat('yyyy-MM-dd').format(generated.first),
-      lastVisitDate: DateFormat('yyyy-MM-dd').format(generated.last),
+      firstVisitDate: format(generated.first),
+      lastVisitDate: format(generated.last),
     );
-  }
-
-  void cleanAfterApply() {
-    state = state.copyWith();
-  }
-
-  void resetSelectionsOnFilterChange() {
-    state = state.copyWith(
-      selectedDays: [],
-      assignedDates: state.assignedDates, // keep assigned dates
-      // if needed, also reset selectedDate
-    );
-
-  }
-void resetAllSelections() {
-  state = state.copyWith(
-    selectedServiceType: null,
-    selectedShiftType: null,
-    selectedPartTimeShift: null,
-    selectedDays: [],
-    selectedDate: '',
-    selectedPackage: null,
-    generatedDates: [],
-    firstVisitDate: '',
-    lastVisitDate: '',
-    assignedDates: [],
-    assignedEmployeesPerDate: {},
-    assignedShiftPerDate: {},
-    assignedServiceCategory: {},
-    selectedVisitDate: null,
-  );
-}
-
-  void resetAll() {
-    state = build();
-  }
-
-  /// Replace all dates with user-selected dates from calendar
-  void updateManualSelection(List<DateTime> selected) {
-    final max = requiredVisits;
-    final assigned = state.assignedDates ?? [];
-    // only allow selection for remaining slots
-    final slotsLeft = max - assigned.length;
-    debugPrint(
-      '[updateManualSelection] selected(raw)=${selected.map((d) => format(d)).toList()} assigned=${assigned.map((d) => format(d)).toList()} slotsLeft=$slotsLeft',
-    );
-
-    List<DateTime> clean =
-        selected
-            .where(
-              (d) =>
-                  !_partTimeConflict(d) &&
-                  !assigned.any((a) => _isSameDay(a, d)),
-            ) // <-- enforce part-time rule
-            .toSet()
-            .toList()
-          ..sort();
-    if (clean.length > slotsLeft) {
-      clean = clean.take(slotsLeft).toList();
-    }
-    final combined = [...assigned, ...clean];
-    state = state.copyWith(generatedDates: combined);
-  // for (final d in selected) {
-  //   selectDayFromDate(d);
-  // }
-    updateSelectedDaysFromDates(selected ?? []);
-
-    debugPrint(
-      '[updateManualSelection] applied generatedDates=${combined.map((d) => format(d)).toList()}',
-    );
-
-    // state = state.copyWith(generatedDates: [...assigned, ...clean]);
-    // updateSelectedDaysFromDates(state.generatedDates!);
-  }
-
-  void assignEmployees(List<Employee> employees, String serviceCategory) {
-    final assignedDates = List<DateTime>.from(state.assignedDates ?? []);
-    final assignedEmployees = Map<String, List<Employee>>.from(
-      state.assignedEmployeesPerDate ?? {},
-    );
-    final assignedShift = Map<String, String>.from(
-      state.assignedShiftPerDate ?? {},
-    );
-    final assignedServiceCategory = Map<String, String>.from(
-      state.assignedServiceCategory ?? {},
-    );
-    // final employeeNotifier = ref.read(employeesControllerProvider);
-    final remaining = remainingVisits;
-
-    debugPrint(
-      '[assignEmployees] Locking ${remaining.length} dates with ${employees.length} employees',
-    );
-
-    if (remaining.isEmpty) {
-      debugPrint('[assignEmployees] No remaining visits to lock');
-      return;
-    }
-
-    // Verify employees are already in the map (added by addEmployeeToCurrentDates)
-    for (final date in remaining) {
-      final key = format(date);
-
-      // Use existing employees from map or fall back to passed employees
-      if (!assignedEmployees.containsKey(key) ||
-          assignedEmployees[key]!.isEmpty) {
-        assignedEmployees[key] = employees;
-      }
-
-      assignedShift[key] = (state.selectedShiftType.contains("Part")||state.selectedShiftType.startsWith("Part")&&state.selectedPartTimeShift!=null)?state.selectedPartTimeShift!:state.selectedShiftType;
-      assignedServiceCategory[key] =serviceCategory;
-
-      debugPrint(
-        '[assignEmployees] Locked $key: ${assignedEmployees[key]!.map((e) => e.employeeName).toList()}',
-      );
-    }
-
-    // Move remaining dates to assigned (lock them)
-    assignedDates.addAll(remaining);
-    assignedDates.sort();
-
-    // Remove locked dates from generated
-    final updatedGenerated = (state.generatedDates ?? [])
-        .where((d) => !remaining.any((r) => _isSameDay(r, d)))
-        .toList();
-
-    state = state.copyWith(
-      assignedDates: assignedDates,
-      assignedEmployeesPerDate: assignedEmployees,
-      assignedShiftPerDate: assignedShift,
-      assignedServiceCategory: assignedServiceCategory,
-      generatedDates: updatedGenerated,
-    );
-    // _generateDates();
-
-    debugPrint(
-      '[assignEmployees] Updated state: assigned=${assignedDates.length}, generated=${updatedGenerated.length}',
-    );
-  }
-
-  /// Select an employee for a specific date
-  //   void selectEmployeeForDate(Employee employee, DateTime date) {
-  //     final dateKey = DateFormat('yyyy-MM-dd').format(date);
-  //     final current = state.assignedEmployeesPerDate?[dateKey] ?? [];
-  //     if (!current.contains(employee)) {
-  //       final updated = List<Employee>.from(current)..add(employee);
-  //       state = state.copyWith(
-  //         assignedEmployeesPerDate: {
-  //           ...?state.assignedEmployeesPerDate,
-  //           dateKey: updated,
-  //         },
-  //       );
-  //     }
-  //   }
-
-  //   /// Unselect an employee for a specific date
-  //   void unSelectEmployeeForDate(Employee employee, DateTime date) {
-  //     final dateKey = DateFormat('yyyy-MM-dd').format(date);
-  //     final current = state.assignedEmployeesPerDate?[dateKey] ?? [];
-  //     if (current.contains(employee)) {
-  //       final updated = List<Employee>.from(current)..remove(employee);
-  //       state = state.copyWith(
-  //         assignedEmployeesPerDate: {
-  //           ...?state.assignedEmployeesPerDate,
-  //           dateKey: updated,
-  //         },
-  //       );
-  //     }
-  //   }
-  //  List<Employee> getEmployeesForDate(DateTime date) {
-  //     final key = DateFormat('yyyy-MM-dd').format(date);
-  //     return state.assignedEmployeesPerDate?[key] ?? [];
-  //   }
-  void addEmployeeToCurrentDates(Employee employee) {
-    final currentDates = remainingVisits;
-    debugPrint(
-      'generatedDates:>>> ${state.generatedDates!.map((e) => e).toList()} : remainingVisits:>>>> ${remainingVisits.map((e) => e).toList()}',
-    );
-    debugPrint(
-      '[addEmployeeToCurrentDates] Adding ${employee.employeeName} to ${currentDates.length} remaining dates: ${currentDates.map((d) => format(d)).toList()}',
-    );
-
-    final updatedEmployeesMap = {...?state.assignedEmployeesPerDate};
-
-    for (final date in currentDates) {
-      final key = format(date);
-
-      final list = updatedEmployeesMap[key] ?? [];
-      if (!list.any((e) => e.employeeName == employee.employeeName)) {
-        updatedEmployeesMap[key] = [...list, employee];
-        debugPrint(
-          '[addEmployeeToCurrentDates] Added to $key: ${employee.employeeName}',
-        );
-      }
-    }
-    updatedEmployeesMap.forEach((key, value) {
-      debugPrint(
-        '  KEY: $key => EMPLOYEES: ${value.map((e) => e.employeeName).toList()}',
-      );
-    });
-    state = state.copyWith(
-      assignedEmployeesPerDate: updatedEmployeesMap,
-      assignedShiftPerDate: {
-        ...?state.assignedShiftPerDate,
-        for (final d in currentDates) format(d): state.selectedShiftType,
-      },
-      // assignedDates: [
-      //   ...?state.assignedDates,
-      //   ...currentDates,
-      // ]..toSet().toList(),
-    );
-  }
-
-  void removeEmployeeFromCurrentDates(Employee employee) {
-    final currentDates = remainingVisits; // Only unassigned dates
-
-    final updatedEmployeesMap = {...?state.assignedEmployeesPerDate};
-
-    for (final date in currentDates) {
-      final key = format(date);
-
-      final list = updatedEmployeesMap[key] ?? [];
-      updatedEmployeesMap[key] = list
-          .where((e) => e.name != employee.name)
-          .toList();
-    }
-
-    state = state.copyWith(assignedEmployeesPerDate: updatedEmployeesMap);
-  }
-
-  void selectVisitDate(DateTime date) {
-    state = state.copyWith(selectedVisitDate: date);
   }
 
   // ------------------------------------------------
-  // FETCH PACKAGES (your old logic kept)
+  // FETCH PACKAGES
   // ------------------------------------------------
+  /// Resets shift, date and days, then (Packages only) loads the packages and
+  /// selects the first one.
   Future<void> fetchPackages() async {
-    //         var selectedPackageState = ref.watch(
-    //   availabilityControllerProvider.select((value) => value.selectedPackage),
-    // );
-    //   final selectedServiceType = ref.watch( 
-    //   availabilityControllerProvider.select((s) => s.selectedServiceType),
-    // );
-    final bool dailyService =state. selectedPackage?.id == 'Daily'||stringToServiceType(state.selectedServiceType ?? "On Call") !=
-                  ServiceType.packages;
+    final isDailyService = state.isDailyService;
 
     state = state.copyWith(
-      packagesStates: RequestStates.loading,
-      selectedShiftType: 'Morning Shift',
-      selectedDate: DateFormat('yyyy-MM-dd').format(DateTime.now()),
+      packagesRequest: const AsyncLoading(),
+      selectedShiftType: ShiftType.morning.apiValue,
+      selectedDate: format(DateTime.now()),
       selectedDays: [],
       firstVisitDate: '',
       lastVisitDate: '',
       generatedDates: [],
     );
-if(!dailyService) {
-  try {
-      final repo = ref.read(availabilityRepositoryProvider);
-      final pkgs = await repo.getPackages();
+    if (isDailyService) return;
 
-      if (state.selectedServiceType == 'Packages') {
-        debugPrint("state.selectedServiceType == 'Packages fdfghjklkjhgfdsfghj");
-        final filtered = pkgs.data
+    final repository = ref.read(availabilityRepositoryProvider);
+    final requestId = ++_latestPackagesRequest;
+    bool isOutdated() => !ref.mounted || requestId != _latestPackagesRequest;
+
+    try {
+      final packages = await repository.getPackages();
+      if (isOutdated()) return;
+
+      if (state.selectedServiceType == ServiceType.packages.apiValue) {
+        final filtered = packages
             .where((e) => e.numberOfVisits != null)
             .toList();
-
         state = state.copyWith(
           packages: filtered,
-          selectedPackage: filtered.isNotEmpty ? filtered.first : null,
-          packagesStates: RequestStates.loaded,
+          selectedPackage: filtered.firstOrNull ?? state.selectedPackage,
+          packagesRequest: const AsyncData(null),
         );
       } else {
-        debugPrint("state.selectedServiceType == 'Daily gfdfghjklkjhgfdsfghj");
-
-        final daily = pkgs.data.firstWhere(
-          (e) => e.id == 'Daily',
-          orElse: () => pkgs.data.first,
-        );
-
+        final daily =
+            packages.where((e) => e.id == PackageIds.daily).firstOrNull ??
+            packages.firstOrNull;
         state = state.copyWith(
-          packages: pkgs.data,
-          selectedPackage: daily,
-          packagesStates: RequestStates.loaded,
+          packages: packages,
+          selectedPackage: daily ?? state.selectedPackage,
+          packagesRequest: const AsyncData(null),
         );
       }
 
       _generateDates();
-    } catch (e) {
-      state = state.copyWith(
-        packagesStates: RequestStates.error,
-        packagesMessage: e.toString(),
-      );
+    } catch (e, st) {
+      if (isOutdated()) return;
+      state = state.copyWith(packagesRequest: AsyncError(e, st));
     }
-}
   }
 }
-

@@ -49,8 +49,8 @@ class SubmitServiceParams {
   final bool? outstandingBalance;
   final Map<String, List<Employee>>? assignedEmployeesPerDate;
 
-  /// NEW — chosen Deep Clean / Maintenance services.
-  /// If not null and non-empty, they are sent as `service_items`.
+  /// Chosen Deep Clean / Maintenance services. When not empty they are sent
+  /// as `service_items` and `employees` is sent empty.
   final List<ServiceItemParam>? serviceItems;
 
   SubmitServiceParams({
@@ -81,111 +81,77 @@ class SubmitServiceParams {
     this.serviceItems,
   });
 
+  static const String _dayNamePattern = 'EEEE';
+
+  /// Weekday name (Monday, Tuesday, ...) of a `yyyy-MM-dd` date.
+  static String _dayName(String date) =>
+      DateFormat(_dayNamePattern).format(DateTime.parse(date));
+
+  static int _flag(bool value) => value ? 1 : 0;
+
   Map<String, dynamic> toMap() {
-    // ---- date -> weekday name helper (unchanged) ----
-
-    String getDayName(String dateString) {
-      // Step 1: Parse using correct pattern
-      DateTime date = DateTime.parse(dateString); // works for yyyy-MM-dd
-
-      // Step 2: Format to get weekday
-      return DateFormat('EEEE').format(date); // Monday, Tuesday, ...
-    }
-
-    final baseNet =
-        discountCost ?? totalNetAmount ?? double.tryParse(totalAmount) ?? 0.0;
     final baseAmount = double.tryParse(totalAmount) ?? 0.0;
-    final suppliesCost = cleaningSuppliesFees ?? 0.0;
+    final serviceItems = this.serviceItems;
+    final hasServiceItems = serviceItems != null && serviceItems.isNotEmpty;
+    final assignedEmployeesPerDate = this.assignedEmployeesPerDate;
 
-    // Add supplies only if cost > 0
-    final netWithSupplies = baseNet + (suppliesCost > 0 ? suppliesCost : 0);
-    final baseAmountWithSupplies =
-        baseAmount + (suppliesCost > 0 ? suppliesCost : 0);
-    final partTime = isPartTime ? 1 : 0;
-    List<Map<String, dynamic>> mappedEmployeesFromAssigned(
-      Map<String, List<Employee>>? assignedEmployeesPerDate,
-    ) {
-      if (assignedEmployeesPerDate == null) return [];
-
-      final List<Map<String, dynamic>> data = [];
-
-      assignedEmployeesPerDate.forEach((date, employeesList) {
-        for (var emp in employeesList) {
-          data.add({
-            'employee_name': emp.name,
-            'occupation': emp.designation,
-            'shift': emp.shift,
-            'base_amount': baseAmount,
-            'monthly_contract_amount': emp.serviceCost,
-            'date': date,
-            "day": getDayName(date),
-            // 'day': emp.day, // if stored inside Employee model
-          });
-        }
-      });
-
-      return data;
+    List<Map<String, dynamic>> mapEmployees() {
+      if (hasServiceItems) return const [];
+      if (assignedEmployeesPerDate != null) {
+        return [
+          for (final entry in assignedEmployeesPerDate.entries)
+            for (final employee in entry.value)
+              {
+                'employee_name': employee.name,
+                'occupation': employee.designation,
+                'shift': employee.shift,
+                'base_amount': baseAmount,
+                'monthly_contract_amount': employee.serviceCost,
+                'date': entry.key,
+                'day': _dayName(entry.key),
+              },
+        ];
+      }
+      return employees
+          .map(
+            (employee) => {
+              'employee_name': employee.name,
+              'occupation': employee.designation,
+              'monthly_contract_amount': employee.serviceCost,
+              'shift': shiftType,
+              'date': date,
+              'day': _dayName(date),
+            },
+          )
+          .toList();
     }
-
-    // ---- Detect Deep Clean / Maintenance flow ----
-    final hasServiceItems = serviceItems != null && serviceItems!.isNotEmpty;
 
     return {
-      'is_part_time': partTime,
-      // 'customer_name': customerName,
+      'is_part_time': _flag(isPartTime),
       'customer': customerId,
       'driver': driver,
       'date': date,
-      'with_cleaning_supplies': withCleaningSupplies ? 1 : 0,
-
-      // 'shift': shift,
+      'with_cleaning_supplies': _flag(withCleaningSupplies),
       'service_type': serviceType,
-      if (overTimeHours != null) "overtime_hours": overTimeHours,
-      if (flexibleOption != null) "flexible_option": "$flexibleOption visits",
+      if (overTimeHours != null) 'overtime_hours': overTimeHours,
+      if (flexibleOption != null) 'flexible_option': '$flexibleOption visits',
       'shift_type': shiftType,
-      // ---- employees ----
-      // For Deep Clean / Maintenance we send an empty list (as per your Postman body).
-      'employees': hasServiceItems
-          ? const []
-          : assignedEmployeesPerDate != null
-          ? mappedEmployeesFromAssigned(assignedEmployeesPerDate)
-          : employees
-                .map(
-                  (e) => {
-                    'employee_name': e.name,
-                    'occupation': e.designation,
-                    'monthly_contract_amount': e.serviceCost,
-                    'shift': shiftType,
-                    'date': date,
-                    "day": getDayName(date),
-                    // "day":"monday"
-                  },
-                )
-                .toList(),
-      // ---- NEW: service items (Deep Clean / Maintenance) ----
+      'employees': mapEmployees(),
       if (hasServiceItems)
-        'service_items': serviceItems!
-            .map((e) => e.toMap())
+        'service_items': serviceItems
+            .map((item) => item.toMap())
             .toList(growable: false),
-            
       'payment_method': paymentMethod,
-      'use_advance_payment': useAdvancedPayment ? 1 : 0,
-
+      'use_advance_payment': _flag(useAdvancedPayment),
       'note': note,
-
       if (discountType != null) 'discount_type': discountType,
       'discount_percentage': discountPercentage,
-
-      // "total_amount": baseAmountWithSupplies,
-      // "total_net_amount": netWithSupplies,
-      "outstanding_balance":
+      // Known behavior kept as is: any non-null value (true or false) sends 1.
+      'outstanding_balance':
           outstandingBalance == true || outstandingBalance != null ? 1 : 0,
-
       'cleaning_fee': cleaningSuppliesFees,
     };
   }
 
-  FormData toFormData() {
-    return FormData.fromMap(toMap());
-  }
+  FormData toFormData() => FormData.fromMap(toMap());
 }

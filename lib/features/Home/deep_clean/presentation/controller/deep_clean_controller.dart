@@ -1,9 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:hcs/features/Home/Availability/presentation/controllers/availability_controller.dart';
 import 'package:hcs/features/Home/deep_clean/data/repo/deep_clean_repository.dart';
 import 'package:hcs/features/Home/deep_clean/domain/models/service_item_model.dart';
 import 'package:hcs/features/Home/deep_clean/presentation/controller/deep_clean_state.dart';
-import 'package:hcs/src/enums/request_state.dart';
 import 'package:hcs/src/enums/service_type.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -11,84 +9,95 @@ part 'deep_clean_controller.g.dart';
 
 @riverpod
 class DeepCleanController extends _$DeepCleanController {
+  static const int _minQty = 1;
+
+  int _latestServicesRequest = 0;
+
   @override
   DeepCleanState build() => const DeepCleanState();
+
   HomeServiceMode get mode {
-    final selected =
-        ref.read(availabilityControllerProvider).selectedServiceType;
+    final selected = ref
+        .read(availabilityControllerProvider)
+        .selectedServiceType;
     return HomeServiceMode.fromSelectedServiceType(selected);
   }
 
-
-  // --- step 1 ---
+  // --- Step 1 ---
   Future<void> fetchServices() async {
-    state = state.copyWith(servicesState: RequestStates.loading);
-    try {
-      debugPrint("state.mode.apiServiceType");
-      final services = await ref
-          .read(deepCleanRepositoryProvider)
-          .getServiceItems(serviceType: mode.apiServiceType);
+    final requestId = ++_latestServicesRequest;
+    bool isOutdated() => !ref.mounted || requestId != _latestServicesRequest;
 
-      state = state.copyWith(
-        services: services,
-        servicesState: RequestStates.loaded,
-        servicesError: '',
+    final repository = ref.read(deepCleanRepositoryProvider);
+    final serviceType = mode.apiServiceType;
+    state = state.copyWith(services: const AsyncLoading());
+    try {
+      final services = await repository.getServiceItems(
+        serviceType: serviceType,
       );
-    } catch (e) {
-      state = state.copyWith(
-        servicesState: RequestStates.error,
-        servicesError: e.toString(),
-      );
+      if (isOutdated()) return;
+      state = state.copyWith(services: AsyncData(services));
+    } catch (error, stackTrace) {
+      if (isOutdated()) return;
+      state = state.copyWith(services: AsyncError(error, stackTrace));
     }
   }
 
-  void selectServiceType(DeepCleanServiceType t) =>
-      state = state.copyWith(selectedServiceType: t);
+  /// Fetches the services only when none are loaded yet.
+  Future<void> fetchServicesIfEmpty() async {
+    if ((state.services.value ?? const []).isEmpty) await fetchServices();
+  }
 
-  void selectShift(DeepCleanShift s) =>
-      state = state.copyWith(selectedShift: s);
+  void selectServiceType(DeepCleanServiceType type) =>
+      state = state.copyWith(selectedServiceType: type);
 
-  void selectDate(DateTime d) => state = state.copyWith(selectedDate: d);
+  void selectShift(DeepCleanShift shift) =>
+      state = state.copyWith(selectedShift: shift);
 
-  // --- step 2 : cards ---
+  void selectDate(DateTime date) => state = state.copyWith(selectedDate: date);
+
+  // --- Step 2: cards ---
   void addServiceCard() => state = state.copyWith(
     selectedServices: [...state.selectedServices, null],
   );
 
   void removeServiceCard(int index) {
-    if (state.selectedServices.length <= 1) return;
-    final removed = state.selectedServices[index];
-    final list = [...state.selectedServices]..removeAt(index);
-    final qMap = Map<String, int>.from(state.quantities);
-    if (removed != null) qMap.remove(removed.itemCode);
-    state = state.copyWith(selectedServices: list, quantities: qMap);
+    final cards = state.selectedServices;
+    if (cards.length <= 1 || index < 0 || index >= cards.length) return;
+    final removed = cards[index];
+    state = state.copyWith(
+      selectedServices: [...cards]..removeAt(index),
+      quantities: removed == null
+          ? state.quantities
+          : (Map.of(state.quantities)..remove(removed.itemCode)),
+    );
   }
-
 
   void selectServiceAt(int index, ServiceItemModel? service) {
-    final list = [...state.selectedServices];
-    if (index < 0 || index >= list.length) return;
-    list[index] = service;
-    state = state.copyWith(selectedServices: list);
+    if (index < 0 || index >= state.selectedServices.length) return;
+    final cards = [...state.selectedServices];
+    cards[index] = service;
+    state = state.copyWith(selectedServices: cards);
   }
 
-  // Maintenance-only qty control
+  /// Maintenance only: number of devices, at least 1.
   void setQty(String itemCode, int qty) {
-    final q = qty < 1 ? 1 : qty;
-    final map = Map<String, int>.from(state.quantities)..[itemCode] = q;
-    state = state.copyWith(quantities: map);
+    state = state.copyWith(
+      quantities: {
+        ...state.quantities,
+        itemCode: qty < _minQty ? _minQty : qty,
+      },
+    );
   }
 
-  /// used from Order Summary — remove a chosen service by itemCode.
-
+  /// Used by the order summary: removes a chosen service by its item code.
   void removeChosenService(String itemCode) {
-    final list = state.selectedServices
-        .where((s) => s?.itemCode != itemCode)
+    final cards = state.selectedServices
+        .where((service) => service?.itemCode != itemCode)
         .toList();
-    final qMap = Map<String, int>.from(state.quantities)..remove(itemCode);
     state = state.copyWith(
-      selectedServices: list.isEmpty ? [null] : list,
-      quantities: qMap,
+      selectedServices: cards.isEmpty ? [null] : cards,
+      quantities: Map.of(state.quantities)..remove(itemCode),
     );
   }
 

@@ -3,18 +3,18 @@ import 'package:hcs/features/MyOrders/domain/models/services_order/services_orde
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'pending_orders_controller.g.dart';
+
 @riverpod
 class PendingOrdersController extends _$PendingOrdersController {
   @override
   FutureOr<List<Order>?> build() {
     return fetchPendingOrders(page: 1);
   }
-  
+
   List<Order> _pendingList = [];
   int _currentPage = 1;
   int _totalPages = 1;
 
-  
   Future<List<Order>?> fetchPendingOrders({
     bool showLoading = true,
     required int page,
@@ -53,6 +53,7 @@ class PendingOrdersController extends _$PendingOrdersController {
 
     return result?.isNotEmpty ?? false;
   }
+
   Future<bool> refreshPending() async {
     _pendingList.clear();
     _currentPage = 1;
@@ -60,5 +61,4 @@ class PendingOrdersController extends _$PendingOrdersController {
     await fetchPendingOrders(page: 1, showLoading: true);
     return true;
   }
-
 }

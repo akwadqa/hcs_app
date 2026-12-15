@@ -1,209 +1,88 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hcs/features/Auth/application/auth_service.dart';
 import 'package:hcs/features/Auth/presentation/controller/auth_controller.dart';
-import 'package:hcs/src/constants/api/api_response.dart';
 import 'package:hcs/src/constants/keys.dart';
 import 'package:hcs/src/localization/current_language.dart';
+import 'package:hcs/src/routing/app_router.gr.dart';
 import 'package:hcs/src/routing/app_router_provider.dart';
 
-import '../../routing/app_router.gr.dart';
 import '../exception/dio_exceptions.dart';
 
+/// Adds auth/language headers and maps Dio errors to typed [ApiException]s.
 class RemoteInterceptor extends Interceptor {
-  final Ref ref;
   RemoteInterceptor(this.ref);
 
+  final Ref ref;
+
+  static const String _authorizationHeader = 'Authorization';
+  static const String _languageHeader = 'Accept-Language';
+  static const String _tokenPrefix = 'token';
+  static const String _messageKey = 'message';
+  static const String _excTypeKey = 'exc_type';
+  static const String _permissionError = 'PermissionError';
+
   @override
-  Future<void> onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
-    // final token = ref.read(userDataProvider);
-    final sharedPrefs = ref.watch(sharedPreferencesProvider).requireValue;
-    final token = sharedPrefs.getString(Keys.token);
-    final language = ref.read(currentLanguageProvider);
-
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final prefs = ref.read(sharedPreferencesProvider).requireValue;
+    final token = prefs.getString(Keys.token);
     if (token != null) {
-      options.headers['Authorization'] = "token $token";
+      options.headers[_authorizationHeader] = '$_tokenPrefix $token';
     }
-
-    options.headers['Accept-Language'] = language;
-
-    debugPrint("🔵 [DIO REQUEST]");
-    debugPrint("➡️ ${options.method} ${options.uri}");
-    debugPrint("📦 Headers: ${options.headers}");
-    debugPrint("📝 Body: ${options.data}");
-
+    options.headers[_languageHeader] = ref.read(currentLanguageProvider);
     handler.next(options);
   }
 
   @override
-  void onResponse(Response response, ResponseInterceptorHandler handler) {
-    debugPrint("🟢 [DIO RESPONSE]");
-    debugPrint("✅ ${response.statusCode} ${response.requestOptions.uri}");
-    debugPrint("📦 Response data: ${_prettyJson(response.data)}");
-
-    handler.next(response);
-  }
-
-  @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    final request = err.requestOptions;
-
-    debugPrint("🔴 [DIO ERROR]");
-    debugPrint("⛔️ ${err.type} for ${request.method} ${request.uri}");
-    debugPrint("📥 Response status: ${_prettyJson(err.response?.statusCode)}");
-    debugPrint("📥 Response : ${_prettyJson(err.response)}");
-    debugPrint("📥 Response data: ${_prettyJson(err.response?.data)}");
-
     final statusCode = err.response?.statusCode;
     final responseData = err.response?.data;
+    final body = responseData is Map ? responseData : null;
 
-    // ✅ تحقق من إذا كان Unauthorized
-
-    final isUnauthorized =
-        (statusCode == 401
-        // &&
-        //     (responseData['message']?.toString().toLowerCase().contains(
-        //           "otp",
-        //         )) ==
-        //         false
-        ) ||
-        (responseData['exc_type']?.toString().contains('PermissionError')) ==
-            true;
-
-    if (isUnauthorized) {
-      debugPrint("🚪 Session expired → redirect to Login");
-
+    if (_isUnauthorized(statusCode, body)) {
       ref.read(authControllerProvider.notifier).logout();
       ref.read(appRouterProvider).replaceAll([const LoginRoute()]);
-      // ref.read().go(Routes.login);
     }
 
+    if (err.type == DioExceptionType.cancel) {
+      handler.next(err);
+      return;
+    }
+    handler.reject(_mapError(err, statusCode, body?[_messageKey]?.toString()));
+  }
+
+  bool _isUnauthorized(int? statusCode, Map? body) {
+    final excType = body?[_excTypeKey]?.toString() ?? '';
+    return statusCode == 401 || excType.contains(_permissionError);
+  }
+
+  DioException _mapError(DioException err, int? statusCode, String? message) {
+    final request = err.requestOptions;
     switch (err.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
-        throw DeadlineExceededException(err.requestOptions, "Timeout");
+      case DioExceptionType.transformTimeout:
+        return DeadlineExceededException(request, message);
       case DioExceptionType.badResponse:
-        switch (statusCode) {
-          case 400:
-            throw BadRequestException(
-              request,
-              responseData['message'] ?? "Bad Request",
-            );
-          case 401:
-            throw UnauthorizedException(
-              request,
-              responseData['message'] ?? "Unauthorized",
-            );
-          case 403:
-            throw AccessForbiddenException(
-              request,
-              responseData['message'] ?? "Forbidden",
-            );
-          case 404:
-            throw NotFoundException(
-              request,
-              responseData['message'] ?? "Not Found",
-            );
-          case 409:
-            throw ConflictException(
-              request,
-              responseData['message'] ?? "Conflict",
-            );
-          //TODO:
-          case 422:
-            // throw UnprocessableEntityException(request, "Unprocessable Entity");
-            throw UnprocessableEntityException(
-              request,
-              responseData['message'] ?? "Unprocessable Entity",
-            );
-          case 500:
-            throw InternalServerErrorException(
-              request,
-              responseData['message'] ?? "Server Error",
-            );
-          default:
-            throw BadResponseException(
-              request,
-              responseData['message'] ?? "Bad Response",
-            );
-        }
-      case DioExceptionType.cancel:
-        break;
+        return switch (statusCode) {
+          400 => BadRequestException(request, message),
+          401 => UnauthorizedException(request, message),
+          403 => AccessForbiddenException(request, message),
+          404 => NotFoundException(request, message),
+          409 => ConflictException(request, message),
+          422 => UnprocessableEntityException(request, message),
+          500 => InternalServerErrorException(request, message),
+          _ => BadResponseException(request, message),
+        };
       case DioExceptionType.unknown:
-        throw NoInternetConnectionException(request, "No Internet");
+        return NoInternetConnectionException(request, message);
       case DioExceptionType.badCertificate:
-        throw BadCertificateException(request, "Bad Certificate");
+        return BadCertificateException(request, message);
       case DioExceptionType.connectionError:
-        // 👇 لو فيه توكن → غالباً معناها Unauthorized
-        // if (ref.read(userDataProvider) != null) {
-        //   debugPrint("⚠️ ConnectionError but user has token → force logout");
-        //   ref.read(userDataProvider.notifier).removeData();
-        //   ref.read(appRouterProvider).replaceAll([const LoginRoute()]);
-        // }
-        throw ConnectionErrorException(request, "Connection Error");
-    }
-
-    handler.next(err);
-  }
-
-  ApiResponse _handleErrorResponse(DioException err) {
-    final data = err.response?.data;
-    final statusCode = err.response?.statusCode;
-    final path = err.requestOptions.path;
-
-    String message;
-
-    if (data is Map && data['message'] != null) {
-      message = data['message'].toString();
-    } else {
-      message =
-          _getDefaultMessageForStatusCode(statusCode) ??
-          err.message ??
-          'Unexpected error occurred';
-    }
-
-    return ApiResponse.error(
-      message: "$message\n[$statusCode] [$path]",
-      error: data,
-    );
-  }
-
-  String? _getDefaultMessageForStatusCode(int? status) {
-    switch (status) {
-      case 400:
-        return 'Bad Request';
-      case 401:
-        return 'Unauthorized';
-      case 403:
-        return 'Forbidden';
-      case 404:
-        return 'Not Found';
-      case 409:
-        return 'Conflict';
-      case 422:
-        return 'Unprocessable Entity';
-      case 500:
-        return 'Internal Server Error';
-      default:
-        return null;
-    }
-  }
-
-  String _prettyJson(dynamic data) {
-    try {
-      if (data is Map || data is List) {
-        return const JsonEncoder.withIndent('  ').convert(data);
-      }
-      return data.toString();
-    } catch (_) {
-      return 'Invalid JSON';
+        return ConnectionErrorException(request, message);
+      case DioExceptionType.cancel:
+        return err;
     }
   }
 }
