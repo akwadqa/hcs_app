@@ -406,17 +406,13 @@ class _ShiftChip extends StatelessWidget {
 
   static const String _morning = 'morning';
   static const String _evening = 'evening';
-  static const String _overTimeSpaced = 'over time';
-  static const String _overTime = 'overtime';
   static const String _fullDay = 'full day';
 
   IconData get _icon {
     final lowerText = shift.toLowerCase();
     if (lowerText.contains(_morning)) return Icons.wb_sunny_outlined;
     if (lowerText.contains(_evening)) return Icons.dark_mode_outlined;
-    if (lowerText.contains(_overTimeSpaced) || lowerText.contains(_overTime)) {
-      return Icons.more_time;
-    }
+    if (MyOrdersLabels.isLegacyOvertimeShift(shift)) return Icons.more_time;
     if (lowerText.contains(_fullDay)) return Icons.light_mode_outlined;
     return Icons.schedule;
   }

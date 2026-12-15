@@ -57,7 +57,7 @@ final class EmployeesControllerProvider
 }
 
 String _$employeesControllerHash() =>
-    r'393060a88fe1e54e07cb6a7e6cfbc0b5c69f64c3';
+    r'fe2bd1107826b23304786e4a1f888d7be67ef56d';
 
 /// Available employees (search + pagination), service category, overtime
 /// hours and the selected employees.

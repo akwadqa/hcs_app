@@ -20,13 +20,25 @@ class HomeContentScreen extends ConsumerWidget {
     ServiceType.packages,
     ServiceType.deepClean,
     ServiceType.maintenance,
+    ServiceType.overtime,
   ];
 
-  void _openService(BuildContext context, WidgetRef ref, ServiceType service) {
+  /// The booking state is autoDispose: it is kept alive until the flow is left,
+  /// otherwise the selected service is lost before the next screen listens.
+  Future<void> _openService(
+    BuildContext context,
+    WidgetRef ref,
+    ServiceType service,
+  ) async {
+    final bookingState = ref.listenManual(
+      availabilityControllerProvider,
+      (_, _) {},
+    );
     ref
         .read(availabilityControllerProvider.notifier)
         .selectService(service.apiValue);
-    context.pushRoute(CustomerRoute(serviceType: service));
+    await context.pushRoute(CustomerRoute(serviceType: service));
+    bookingState.close();
   }
 
   @override

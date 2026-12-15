@@ -12,7 +12,8 @@ import 'package:hcs/src/theme/app_text_style.dart';
 ///
 /// The highlighted chip is local UI state: "on Call" and "Flexible" both send
 /// `Flexible`. [selectedChip] is matched against the category values (the
-/// first chip is used when it does not match), and OverTime forces Company.
+/// first chip is used when it does not match), and the Overtime service is
+/// locked to Company.
 class ServiceCategoryChips extends ConsumerStatefulWidget {
   final String selectedChip;
   const ServiceCategoryChips({super.key, required this.selectedChip});
@@ -35,9 +36,12 @@ class ServiceCategoryChipsState extends ConsumerState<ServiceCategoryChips> {
   @override
   void initState() {
     super.initState();
-    final index = _categories.indexWhere(
-      (c) => c.apiValue == widget.selectedChip,
-    );
+    final isOvertime = ref
+        .read(availabilityControllerProvider)
+        .isOvertimeService;
+    final index = isOvertime
+        ? _categories.indexOf(ServiceCategory.company)
+        : _categories.indexWhere((c) => c.apiValue == widget.selectedChip);
     _selectedIndex = index == -1 ? 0 : index;
     Future.microtask(() {
       if (mounted) _sendCategory(_selectedIndex);
@@ -62,20 +66,8 @@ class ServiceCategoryChipsState extends ConsumerState<ServiceCategoryChips> {
   @override
   Widget build(BuildContext context) {
     final isOvertime = ref.watch(
-      availabilityControllerProvider.select(
-        (s) => s.selectedShiftType == ShiftType.overTime.apiValue,
-      ),
+      availabilityControllerProvider.select((s) => s.isOvertimeService),
     );
-    final companyIndex = _categories.indexOf(ServiceCategory.company);
-    if (isOvertime && _selectedIndex != companyIndex) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        setState(() => _selectedIndex = companyIndex);
-        ref
-            .read(employeesControllerProvider.notifier)
-            .selectServiceCategory(ServiceCategory.company.apiValue);
-      });
-    }
 
     return GridView.builder(
       shrinkWrap: true,

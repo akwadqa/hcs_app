@@ -78,7 +78,8 @@ class _AddCustomerDialogState extends ConsumerState<AddCustomerDialog> {
     final selectedServiceType = ref.watch(
       availabilityControllerProvider.select((s) => s.selectedServiceType),
     );
-    if (selectedServiceType == ServiceType.onCall.apiValue) {
+    if (selectedServiceType == ServiceType.onCall.apiValue ||
+        selectedServiceType == ServiceType.overtime.apiValue) {
       _customerType = CustomerType.onCall;
     }
     final isPackages = selectedServiceType == ServiceType.packages.apiValue;

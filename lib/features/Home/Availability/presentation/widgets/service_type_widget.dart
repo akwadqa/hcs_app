@@ -17,6 +17,7 @@ class ServiceTypeMenu extends ConsumerWidget {
     ServiceType.packages,
     ServiceType.deepClean,
     ServiceType.maintenance,
+    ServiceType.overtime,
   ].map((type) => type.apiValue).toList();
 
   @override

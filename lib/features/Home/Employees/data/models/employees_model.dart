@@ -36,6 +36,7 @@ abstract class Employee with _$Employee {
 /// `service_type` query of `employee.employees`.
 enum EmployeesServiceType {
   daily('Daily'),
+  overtime('Overtime'),
   flexible('Flexible');
 
   const EmployeesServiceType(this.apiValue);

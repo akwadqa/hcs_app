@@ -10,11 +10,6 @@ enum ShiftTypeEnum {
     label: 'Evening Shift',
     apiValue: 'Evening Shift',
     labelKey: 'shiftEvening',
-  ),
-  overTime(
-    label: 'Over Time',
-    apiValue: 'OverTime',
-    labelKey: 'shiftOverTimeFilter',
   );
 
   const ShiftTypeEnum({

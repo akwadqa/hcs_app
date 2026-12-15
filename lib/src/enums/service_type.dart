@@ -7,6 +7,7 @@ enum ServiceType {
   packages('Packages', 'servicePackages'),
   deepClean('Deep Clean', 'serviceDeepClean'),
   maintenance('Maintenance', 'serviceMaintenance'),
+  overtime('Overtime', 'serviceOvertime'),
   home('High Class Services', 'serviceHome'),
   myOrders('My Orders', 'myOrders'),
   settings('Settings', 'settings');
@@ -31,7 +32,6 @@ enum ShiftType {
   morning('Morning Shift', 'shiftMorning'),
   evening('Evening Shift', 'shiftEvening'),
   fullDay('Full Day', 'shiftFullDay'),
-  overTime('OverTime', 'shiftOverTime'),
   partTime('Part Time', 'shiftPartTime');
 
   const ShiftType(this.apiValue, this.labelKey);
@@ -61,8 +61,6 @@ ShiftType stringToShiftType(String string) {
       return ShiftType.fullDay;
     case 'Part Time':
       return ShiftType.partTime;
-    case 'Overtime' || 'Over time' || 'Over Time':
-      return ShiftType.overTime;
     default:
       return ShiftType.fullDay;
   }

@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EmployeesState {
 
- int? get currentEmployeesPage; AsyncValue<List<Employee>> get employees; List<Employee> get selectedEmployees; String get employeeSearchedFor; String get serviceCategory; String? get overtimeHours;
+ int? get currentEmployeesPage; AsyncValue<List<Employee>> get employees; List<Employee> get selectedEmployees; String get employeeSearchedFor; String get serviceCategory;/// Typed hours; `null` means the default of the selected shift.
+ String? get overtimeHours;
 /// Create a copy of EmployeesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -231,6 +232,7 @@ class _EmployeesState implements EmployeesState {
 
 @override@JsonKey() final  String employeeSearchedFor;
 @override@JsonKey() final  String serviceCategory;
+/// Typed hours; `null` means the default of the selected shift.
 @override final  String? overtimeHours;
 
 /// Create a copy of EmployeesState

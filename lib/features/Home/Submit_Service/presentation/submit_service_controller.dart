@@ -1,4 +1,5 @@
 import 'package:hcs/features/Home/Availability/presentation/controllers/availability_controller.dart';
+import 'package:hcs/features/Home/Availability/presentation/utils/overtime_hours.dart';
 import 'package:hcs/features/Home/Customer/presentation/controllers/customer_controller.dart';
 import 'package:hcs/features/Home/Driver_Payment/presentation/controllers/drivers_payment_controllers.dart';
 import 'package:hcs/features/Home/Employees/presentation/controllers/employees_controller.dart';
@@ -81,6 +82,14 @@ class SubmitServiceController extends _$SubmitServiceController {
     final isDailyService =
         availability.selectedPackage?.id == OrderServiceType.daily.apiValue ||
         selectedServiceType != ServiceType.packages.apiValue;
+    final isOvertime = availability.isOvertimeService;
+    if (isOvertime &&
+        !OvertimeHours.isValid(
+          shift: availability.selectedShiftType,
+          entered: employeesState.overtimeHours,
+        )) {
+      throw SubmitServiceFailure.invalidOvertimeHours;
+    }
     final isServiceItemsFlow = deepCleanState.chosenServices.isNotEmpty;
     final mode = HomeServiceMode.fromSelectedServiceType(selectedServiceType);
 
@@ -100,6 +109,8 @@ class SubmitServiceController extends _$SubmitServiceController {
     final String serviceType;
     if (isServiceItemsFlow) {
       serviceType = mode.orderServiceType;
+    } else if (isOvertime) {
+      serviceType = OrderServiceType.overtime.apiValue;
     } else if (isDailyService) {
       serviceType = OrderServiceType.daily.apiValue;
     } else {
@@ -140,7 +151,12 @@ class SubmitServiceController extends _$SubmitServiceController {
       flexibleOption: isDailyService || isServiceItemsFlow
           ? null
           : availabilityNotifier.requiredVisits.toString(),
-      overTimeHours: isServiceItemsFlow ? null : employeesState.overtimeHours,
+      overTimeHours: isOvertime
+          ? OvertimeHours.resolve(
+              shift: availability.selectedShiftType,
+              entered: employeesState.overtimeHours,
+            )
+          : null,
       outstandingBalance: payment.isAdvancedBalance,
       serviceItems: serviceItems,
     );

@@ -15,6 +15,8 @@ abstract class EmployeesState with _$EmployeesState {
     @Default([]) List<Employee> selectedEmployees,
     @Default('') String employeeSearchedFor,
     @Default(_defaultServiceCategory) String serviceCategory,
+
+    /// Typed hours; `null` means the default of the selected shift.
     String? overtimeHours,
   }) = _EmployeesState;
 }

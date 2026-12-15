@@ -9,7 +9,10 @@ enum SubmitServiceFailure implements Exception {
   missingCustomer(SubmitServiceStrings.missingCustomer),
 
   /// No driver is selected.
-  missingDriver(SubmitServiceStrings.missingDriver);
+  missingDriver(SubmitServiceStrings.missingDriver),
+
+  /// The overtime hours are empty or out of range.
+  invalidOvertimeHours(SubmitServiceStrings.invalidOvertimeHours);
 
   const SubmitServiceFailure(this.messageKey);
 

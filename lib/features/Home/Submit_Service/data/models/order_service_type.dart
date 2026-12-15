@@ -4,6 +4,8 @@ enum OrderServiceType {
   /// On Call.
   daily('Daily'),
 
+  overtime('Overtime'),
+
   /// Packages.
   flexible('Flexible');
 

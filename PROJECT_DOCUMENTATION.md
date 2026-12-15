@@ -344,7 +344,7 @@ Main models:
 ### Home: Service selection & customer
 | Screen | What it does |
 |---|---|
-| `HomeContentScreen` | Four service cards: On Call, Packages, Deep Clean, Maintenance |
+| `HomeContentScreen` | Five service cards: On Call, Packages, Deep Clean, Maintenance, Overtime |
 | `CustomerScreen` | Searchable, paginated customer list; add customer dialog; select one customer |
 
 - Controllers:
@@ -352,7 +352,7 @@ Main models:
 - Flow:
   1. Tap a service → `availabilityController.selectService('<Service name>')` → `CustomerRoute(serviceType)`.
   2. Select (or add) a customer. Add customer sends type (`Company` / `Individual` / `On Call`), name, QID, phone, zone, location, location URL.
-  3. **Next**: Deep Clean / Maintenance → `DeepCleanRoute`; On Call / Packages → `EmployeesRoute`.
+  3. **Next**: Deep Clean / Maintenance → `DeepCleanRoute`; On Call / Packages / Overtime → `EmployeesRoute`.
 
 ### Home: Employees & visits (On Call / Packages)
 | Screen | What it does |
@@ -363,9 +363,9 @@ Main models:
 
 - Controllers:
   - `AvailabilityController` (autoDispose): `fetchPackages`, `selectShift`, `selectDate`, `selectPackage`, `toggleDaySelection`, `updateManualSelection`, `assignEmployees`, `buildOrderSummary`, `resetAllSelections`.
-  - `EmployeesController` (autoDispose): `fetchEmployees`, `onLoadMoreEmployees`, `searchEmployee`, `selectServiceCategory`, `setOvertimeHours`, `selectEmployee` / `unSelectEmployee`.
+  - `EmployeesController` (autoDispose): `fetchEmployees`, `onLoadMoreEmployees`, `searchEmployee`, `selectServiceCategory`, `setOvertimeHours`, `resetOvertimeHours`, `selectEmployee` / `unSelectEmployee`.
 - Flow (On Call / "Daily"):
-  1. Pick category, shift and date in the filter → fetch employees with `service_type=Daily`.
+  1. Pick category, shift and date in the filter → fetch employees with `service_type=Daily`. Overtime follows the same flow with `service_type=Overtime` plus `overtime_hours`.
   2. Select employees → **Next** → `DriverPaymentRoute`.
 - Flow (Packages / "Flexible"):
   1. Pick a package (number of visits), shift, week days and start date → dates are generated (see §9).
@@ -433,10 +433,10 @@ Main models:
 | Topic | Rule |
 |---|---|
 | Users | Only supervisors use the app; login and order lists send `action=supervisor`. |
-| Service types | `On Call`, `Packages`, `Deep Clean`, `Maintenance` (`ServiceType`). On Call → backend `service_type=Daily`; Packages → `Flexible`; Deep Clean / Maintenance → their own name with `service_items`. |
+| Service types | `On Call`, `Packages`, `Deep Clean`, `Maintenance`, `Overtime` (`ServiceType`). On Call → backend `service_type=Daily`; Packages → `Flexible`; Overtime → `Overtime` with a real shift; Deep Clean / Maintenance → their own name with `service_items`. |
 | Packages | `number_of_visits` from `service_types`. Visits = generated dates. Body sends `flexible_option: "<visits> visits"` and employees per date. |
 | Visit generation | Starting the day **after** the selected date, take each day whose weekday is selected until the package's visit count is reached (max 365 days scanned). Already assigned dates are kept. Manual calendar selection is capped at the remaining slots. Part time cannot use the same date twice. |
-| Shifts | `Morning Shift` (default), `Evening Shift`, `Full Day`, `OverTime`, `Part Time` (needs a sub-shift). Overtime requires overtime hours; when set, `service_category` is not sent. Deep clean: Morning / Evening. |
+| Shifts | `Morning Shift` (default), `Evening Shift`, `Full Day`, `Part Time` (needs a sub-shift). The Overtime service also sends `overtime_hours` (Morning / Evening 1–5, default 5; Full Day default 10) and no `service_category`. Orders created before the change have `service_type=Daily` + `shift_type=OverTime` and are only displayed. Deep clean: Morning / Evening. |
 | Service category | `Flexible` (default), `on Call`, `Stay - In`, `Company`. Stored per visit date. |
 | Cleaning supplies | Not for Packages (0). Full Day = 100 QR, other shifts = 50 QR. The fee can be edited. |
 | Cost | On Call / Packages: sum of `service_cost` of selected/assigned employees. Deep Clean / Maintenance: Σ `rate × qty`. Net = total − discount% + cleaning fee. |

@@ -45,7 +45,10 @@ abstract class ServiceConfigState with _$ServiceConfigState {
     DateTime? selectedVisitDate,
   }) = _ServiceConfigState;
 
-  /// On Call (backend `Daily`) flow; `false` only for Packages.
+  bool get isOvertimeService =>
+      selectedServiceType == ServiceType.overtime.apiValue;
+
+  /// Single-date flow (On Call, Overtime); `false` only for Packages.
   bool get isDailyService =>
       selectedPackage?.id == PackageIds.daily ||
       ServiceType.fromApiValue(

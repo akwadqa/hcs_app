@@ -59,7 +59,9 @@ class DriverPaymentScreenSubmitButton extends ConsumerWidget {
             ]);
             AppDialogs.status(
               context,
-              icon: selectedServiceType == ServiceType.onCall.apiValue
+              icon:
+                  selectedServiceType == ServiceType.onCall.apiValue ||
+                      selectedServiceType == ServiceType.overtime.apiValue
                   ? Assets.images.greenSuccessful.svg(
                       width: _onCallSuccessIconSize,
                       height: _onCallSuccessIconSize,

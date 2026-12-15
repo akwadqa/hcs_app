@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/features/Home/Availability/presentation/controllers/availability_controller.dart';
+import 'package:hcs/features/Home/Availability/presentation/utils/overtime_hours.dart';
 import 'package:hcs/features/Home/Availability/presentation/widgets/days_selctions_chips.dart';
 import 'package:hcs/features/Home/Availability/presentation/widgets/packages_dropdown.dart';
 import 'package:hcs/features/Home/Availability/presentation/widgets/shift_type_chips.dart';
@@ -176,20 +177,26 @@ class _DisabledWhenEmployeesSelected extends ConsumerWidget {
   }
 }
 
-/// "Check availability" (On Call) / "Next" (Packages): loads the employees
-/// and closes the sheet. Disabled for OverTime until hours are entered.
+/// "Check availability" (On Call, Overtime) / "Next" (Packages): loads the employees
+/// and closes the sheet. Disabled for Overtime while the hours are invalid.
 class _ServiceFilterSheetSubmitButton extends ConsumerWidget {
   const _ServiceFilterSheetSubmitButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isOvertimeShift = ref.watch(
-      availabilityControllerProvider.select(
-        (s) => s.selectedShiftType == ShiftType.overTime.apiValue,
-      ),
+    final isOvertime = ref.watch(
+      availabilityControllerProvider.select((s) => s.isOvertimeService),
     );
-    final hasNoOvertimeHours = ref.watch(
-      employeesControllerProvider.select((s) => s.overtimeHours == null),
+    final selectedShift = ref.watch(
+      availabilityControllerProvider.select((s) => s.selectedShiftType),
+    );
+    final hasValidOvertimeHours = ref.watch(
+      employeesControllerProvider.select(
+        (s) => OvertimeHours.isValid(
+          shift: selectedShift,
+          entered: s.overtimeHours,
+        ),
+      ),
     );
     final isPackagesService = ref.watch(
       availabilityControllerProvider.select(
@@ -204,7 +211,7 @@ class _ServiceFilterSheetSubmitButton extends ConsumerWidget {
         context: context,
         isPackagesService ? AppStrings.next : AppStrings.checkAvailability,
       ),
-      onPressed: isOvertimeShift && hasNoOvertimeHours
+      onPressed: isOvertime && !hasValidOvertimeHours
           ? null
           : () {
               ref

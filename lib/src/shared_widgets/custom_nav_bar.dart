@@ -49,24 +49,27 @@ class CustomNavBar extends StatelessWidget {
                 ? AppColors.blueText
                 : AppColors.blueText.withValues(alpha: _unselectedAlpha);
             return Expanded(
-              child: InkWell(
-                onTap: () => onTap(index),
-                child: Column(
-                  children: [
-                    SvgPicture.asset(
-                      icons[index],
-                      height: 24.h,
-                      width: 24.h,
-                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                    ),
-                    5.verticalSpace,
-                    Text(
-                      _titles[index].tr(),
-                      style: AppTextStyle.poppinsRegular12.copyWith(
-                        color: color,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: () => onTap(index),
+                  child: Column(
+                    children: [
+                      SvgPicture.asset(
+                        icons[index],
+                        height: 24.h,
+                        width: 24.h,
+                        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
                       ),
-                    ),
-                  ],
+                      5.verticalSpace,
+                      Text(
+                        _titles[index].tr(),
+                        style: AppTextStyle.poppinsRegular12.copyWith(
+                          color: color,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );

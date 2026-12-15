@@ -1,4 +1,5 @@
 import 'package:hcs/features/Home/Availability/presentation/controllers/availability_controller.dart';
+import 'package:hcs/features/Home/Availability/presentation/utils/overtime_hours.dart';
 import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
 import 'package:hcs/features/Home/Employees/data/models/get_employees_params.dart';
 import 'package:hcs/features/Home/Employees/data/repositories/employees_repository.dart';
@@ -50,6 +51,11 @@ class EmployeesController extends _$EmployeesController {
       overtimeHours: overtimeHours,
       currentEmployeesPage: null,
     );
+  }
+
+  /// Back to the default hours of the selected shift.
+  void resetOvertimeHours() {
+    state = state.copyWith(overtimeHours: null, currentEmployeesPage: null);
   }
 
   void selectEmployee(Employee selectedEmployee) {
@@ -122,10 +128,16 @@ class EmployeesController extends _$EmployeesController {
     }
 
     final firstGeneratedDate = availability.generatedDates?.firstOrNull;
+    final EmployeesServiceType serviceType;
+    if (availability.isOvertimeService) {
+      serviceType = EmployeesServiceType.overtime;
+    } else if (availability.isDailyService) {
+      serviceType = EmployeesServiceType.daily;
+    } else {
+      serviceType = EmployeesServiceType.flexible;
+    }
     final params = GetEmployeesParams(
-      serviceType: availability.isDailyService
-          ? EmployeesServiceType.daily.apiValue
-          : EmployeesServiceType.flexible.apiValue,
+      serviceType: serviceType.apiValue,
       date: firstGeneratedDate != null
           ? DateFormat(_apiDateFormat).format(firstGeneratedDate)
           : availability.selectedDate,
@@ -133,7 +145,12 @@ class EmployeesController extends _$EmployeesController {
       shift: availability.selectedShiftType,
       serviceCategory: state.serviceCategory,
       employeeName: state.employeeSearchedFor,
-      overtimeHours: state.overtimeHours,
+      overtimeHours: availability.isOvertimeService
+          ? OvertimeHours.resolve(
+              shift: availability.selectedShiftType,
+              entered: state.overtimeHours,
+            )
+          : null,
       page: page,
     );
 

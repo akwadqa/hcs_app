@@ -42,7 +42,7 @@ final class SubmitServiceControllerProvider
 }
 
 String _$submitServiceControllerHash() =>
-    r'89c6540e3cd171acbe7b33a4c75143d63a5c06d0';
+    r'05e5cac55ebc1fb2496ca1fa3b6e9fb06cecbd9a';
 
 abstract class _$SubmitServiceController extends $Notifier<SubmitServiceState> {
   SubmitServiceState build();

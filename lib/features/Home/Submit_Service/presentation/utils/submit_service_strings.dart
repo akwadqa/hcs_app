@@ -4,4 +4,6 @@ abstract class SubmitServiceStrings {
   static const String serverError = 'submitServiceServerError';
   static const String missingCustomer = 'submitServiceMissingCustomer';
   static const String missingDriver = 'submitServiceMissingDriver';
+  static const String invalidOvertimeHours =
+      'submitServiceInvalidOvertimeHours';
 }
