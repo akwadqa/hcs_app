@@ -6,25 +6,59 @@ part of 'drivers_payment_controllers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$driversPaymentControllerHash() =>
-    r'd163926c0306be3920463ac12a2c3bf67b0b13d6';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [DriversPaymentController].
 @ProviderFor(DriversPaymentController)
-final driversPaymentControllerProvider =
-    AutoDisposeNotifierProvider<
-      DriversPaymentController,
-      DriverPaymentState
-    >.internal(
-      DriversPaymentController.new,
-      name: r'driversPaymentControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$driversPaymentControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final driversPaymentControllerProvider = DriversPaymentControllerProvider._();
 
-typedef _$DriversPaymentController = AutoDisposeNotifier<DriverPaymentState>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class DriversPaymentControllerProvider
+    extends $NotifierProvider<DriversPaymentController, DriverPaymentState> {
+  DriversPaymentControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'driversPaymentControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$driversPaymentControllerHash();
+
+  @$internal
+  @override
+  DriversPaymentController create() => DriversPaymentController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DriverPaymentState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DriverPaymentState>(value),
+    );
+  }
+}
+
+String _$driversPaymentControllerHash() =>
+    r'545f6d829405b0d4e84d79ba3068d41f70bec36f';
+
+abstract class _$DriversPaymentController
+    extends $Notifier<DriverPaymentState> {
+  DriverPaymentState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<DriverPaymentState, DriverPaymentState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<DriverPaymentState, DriverPaymentState>,
+              DriverPaymentState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

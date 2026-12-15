@@ -1,23 +1,20 @@
-import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hcs/features/MyOrders/data/models/orders_details_model.dart';
-import 'package:hcs/features/MyOrders/presentation/controllers/myorders_controller.dart';
-import 'package:hcs/features/MyOrders/presentation/controllers/myorders_state.dart';
-import 'package:hcs/features/MyOrders/presentation/widgets/info_row.dart';
-import 'package:hcs/features/MyOrders/presentation/widgets/map_button.dart';
+import 'package:hcs/features/MyOrders/presentation/controllers/cancelling_order_controller.dart';
+import 'package:hcs/features/MyOrders/presentation/controllers/order_details_controller.dart';
+import 'package:hcs/features/MyOrders/presentation/utils/my_orders_strings.dart';
+import 'package:hcs/features/MyOrders/presentation/widgets/order_details/order_details_screen_bottom_bar.dart';
+import 'package:hcs/features/MyOrders/presentation/widgets/order_details/order_details_screen_content.dart';
 import 'package:hcs/features/MyOrders/presentation/widgets/share_to_whatsapp.dart';
 import 'package:hcs/gen/assets.gen.dart';
-import 'package:hcs/src/enums/request_state.dart';
 import 'package:hcs/src/manager/app_strings.dart';
+import 'package:hcs/src/network/exception/dio_exceptions.dart';
+import 'package:hcs/src/shared_widgets/app_dialogs.dart';
 import 'package:hcs/src/shared_widgets/app_error_widget.dart';
 import 'package:hcs/src/shared_widgets/custom_appbar.dart';
-import 'package:hcs/src/shared_widgets/custom_button.dart';
 import 'package:hcs/src/shared_widgets/fade_circle_loading_indicator.dart';
-import 'package:hcs/src/theme/app_colors.dart';
 
 @RoutePage()
 class OrderDetailsScreen extends ConsumerStatefulWidget {
@@ -29,250 +26,85 @@ class OrderDetailsScreen extends ConsumerStatefulWidget {
 }
 
 class _OrderDetailsScreenState extends ConsumerState<OrderDetailsScreen> {
+  static const double _successIconSize = 100;
+
   @override
   void initState() {
     super.initState();
-    Future(
-      () => ref
-          .read(myOrdersControllerProvider.notifier)
-          .fetchOrdersDetails(serviceOrderID: widget.serviceOrderID),
-    );
+    Future(_fetchDetails);
+  }
+
+  void _fetchDetails() {
+    ref
+        .read(orderDetailsControllerProvider.notifier)
+        .fetchOrdersDetails(serviceOrderID: widget.serviceOrderID);
+  }
+
+  String _errorMessage(Object error) {
+    if (error is AppException) {
+      return error.message ?? MyOrdersStrings.unexpectedError.tr();
+    }
+    return error.toString();
+  }
+
+  void _onCancelStateChanged(
+    AsyncValue<void>? previous,
+    AsyncValue<void> next,
+  ) {
+    switch (next) {
+      case AsyncData():
+        _fetchDetails();
+        AppDialogs.status(
+          context,
+          icon: Assets.images.redSuccessful.svg(
+            width: _successIconSize,
+            height: _successIconSize,
+          ),
+          message: MyOrdersStrings.orderCancelled.tr(),
+        );
+      case AsyncError(:final error):
+        AppDialogs.status(
+          context,
+          icon: Assets.images.errorX.svg(),
+          message: _errorMessage(error),
+        );
+      case AsyncLoading():
+        break;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    var details = ref.watch(
-      myOrdersControllerProvider.select((value) => value.ordersDetails),
+    final details = ref.watch(
+      orderDetailsControllerProvider.select((state) => state.details),
     );
-    var orderStatus = ref.watch(
-      myOrdersControllerProvider.select((value) => value.ordersDetailsStates),
-    );
+    ref.listen(cancellingOrderControllerProvider, _onCancelStateChanged);
+
     return Scaffold(
-      body: orderStatus == RequestStates.loaded
-          ? _buildContent(details)
-          : orderStatus == RequestStates.loading
-          ? Center(child: const FadeCircleLoadingIndicator())
-          : orderStatus == RequestStates.error
-          ? AppErrorWidget(
-              onTap: () => Future(
-                () => ref
-                    .read(myOrdersControllerProvider.notifier)
-                    .fetchOrdersDetails(serviceOrderID: widget.serviceOrderID),
-              ),
-            )
-          : SizedBox.shrink(),
       appBar: CustomAppbar(
         hasBackArrow: true,
         title: context.tr(AppStrings.orderDetails),
         withTabs: false,
-        actions: orderStatus == RequestStates.loaded
-            ? [
-                ShareToWhatsApp(
-                  serviceOrderId: widget.serviceOrderID,
-                  orderDetails: details,
-                ),
-              ]
-            : null,
+        actions: switch (details) {
+          AsyncData(:final value) => [
+            ShareToWhatsApp(
+              serviceOrderId: widget.serviceOrderID,
+              orderDetails: value,
+            ),
+          ],
+          _ => null,
+        },
       ),
-
-      bottomNavigationBar:
-          orderStatus == RequestStates.loaded && details?.status == 'Approved'
-          ? Consumer(
-              builder: (context, ref, child) {
-                var orderCancelltionStates = ref.watch(
-                  myOrdersControllerProvider.select(
-                    (value) => value.orderCancelltionStates,
-                  ),
-                );
-                ref.listen<MyOrdersState>(myOrdersControllerProvider, (
-                  previous,
-                  next,
-                ) {
-                  if (next.orderCancelltionStates == RequestStates.loaded) {
-                    showDialog(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: Assets.images.redSuccessful.svg(
-                          width: 100,
-                          height: 100,
-                        ),
-
-                        content: Text(
-                          'Service has been\ncancelled successfully.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.displayMedium!.copyWith(fontSize: 20.sp),
-                        ),
-                      ),
-                    );
-                  }
-
-                  if (next.orderCancelltionStates == RequestStates.error) {
-                    showDialog(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: Assets.images.errorX.svg(),
-                        content: Text(
-                          next.orderCancelltionMessage ??
-                              "An unexpected error occurred.\nPlease try again.",
-                          textAlign: TextAlign.center,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.displayMedium!.copyWith(fontSize: 20.sp),
-                        ),
-                      ),
-                    );
-                  }
-                });
-
-                return Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: 17.h,
-                    horizontal: 26.w,
-                  ),
-                  child: CustomButton(
-                    title: AppStrings.cancelOrder.tr(context: context),
-                    buttonColor: AppColors.blueText,
-                    onPressed: orderCancelltionStates != RequestStates.loading
-                        ? () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: Text(
-                                  AppStrings.cancelOrder.tr(context: context),
-                                ),
-                                content: Text(
-                                  "Are you sure you want to cancel this order?",
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: Text("No"),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                      ref
-                                          .read(
-                                            myOrdersControllerProvider.notifier,
-                                          )
-                                          .orderCancelltion(
-                                            serviceOrderID:
-                                                widget.serviceOrderID,
-                                          );
-                                    },
-                                    child: Text("Yes"),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-                        : null,
-                  ),
-                );
-              },
-            )
-          : null,
-    );
-  }
-
-  Widget _buildContent(Details? details) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(vertical: 17.h, horizontal: 26.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Text(
-              widget.serviceOrderID,
-              style: Theme.of(context).textTheme.displayMedium!.copyWith(
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.blueTitle,
-              ),
-            ),
-          ),
-          16.verticalSpace,
-
-          // --- Info Rows ---
-          InfoRow("Customer", value: details?.customer?.customerName),
-          InfoRow("Area", value: details?.customer?.location),
-          InfoRow("Zone", value: details?.customer?.zone),
-          InfoRow(
-            "Location",
-            widget: details?.customer?.locationUrl != null
-                ? MapPreviewCard(
-                    lcoationUrl: details!.customer!.locationUrl!,
-                    locationName: details.customer!.location!,
-                  )
-                : null,
-          ),
-
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 24.h),
-            child: Divider(height: 0.1, color: AppColors.dividerGrey),
-          ),
-
-          InfoRow("Service type", value: details?.serviceType),
-          InfoRow("Shift type", value: details?.shiftType),
-          details?.days != null && details!.days!.isNotEmpty
-              ? InfoRow(
-                  "Work Days",
-                  value: (details.days as List?)?.join(',') ?? '',
-                )
-              : SizedBox.shrink(),
-          InfoRow("Date", value: details?.date),
-
-          // InfoRow("Service Category", value: "On Call"),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 24.h),
-            child: Divider(height: 0.1, color: AppColors.dividerGrey),
-          ),
-
-          InfoRow(
-            "Employees name",
-            value: (details?.staffAppointment as List?)?.join(',\n') ?? '',
-          ),
-
-          InfoRow("Driver name", value: details?.driver?.driverName),
-
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 24.h),
-            child: Divider(height: 0.1, color: AppColors.dividerGrey),
-          ),
-
-          InfoRow("Discount Type", value: details?.discountType),
-          InfoRow(
-            "Discount Percentage",
-            value: details?.discountPercentage.toString(),
-          ),
-          InfoRow("Payment Method", value: details?.methodOfPayment),
-
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 24.h),
-            child: Divider(height: 0.1, color: AppColors.dividerGrey),
-          ),
-          details?.note != null && details!.note!.isNotEmpty
-              ? InfoRow("Note", value: details.note)
-              : SizedBox.shrink(),
-          InfoRow(
-            "Cleaning supply",
-            value: details?.withCleaningSupplies == 0 ? "No" : "Yes",
-          ),
-
-          24.verticalSpace,
-          Center(
-            child: Text(
-              "QR ${details?.totalNetAmount}",
-              style: TextStyle(
-                fontSize: 20.sp,
-                color: AppColors.green,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
+      body: details.when(
+        data: (data) => OrderDetailsScreenContent(
+          serviceOrderID: widget.serviceOrderID,
+          details: data,
+        ),
+        error: (_, _) => AppErrorWidget(onTap: _fetchDetails),
+        loading: () => const Center(child: FadeCircleLoadingIndicator()),
+      ),
+      bottomNavigationBar: OrderDetailsScreenBottomBar(
+        serviceOrderID: widget.serviceOrderID,
       ),
     );
   }

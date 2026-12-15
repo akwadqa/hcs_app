@@ -1,70 +1,79 @@
-// home_repository.dart
-import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hcs/features/MyOrders/data/models/orders_details_model.dart';
-import 'package:hcs/features/MyOrders/data/models/services_orders_model.dart';
-import 'package:hcs/src/constants/api_constance.dart';
-import 'package:hcs/src/network/network_service.dart';
+import 'package:hcs/features/MyOrders/data/datasources/my_orders_data_source.dart';
+import 'package:hcs/features/MyOrders/domain/models/appointment/appoitnment_model.dart';
+import 'package:hcs/features/MyOrders/domain/models/order_details/order_details_model.dart';
+import 'package:hcs/features/MyOrders/domain/models/services_order/services_order_model.dart';
+import 'package:hcs/src/constants/Api/api_response.dart';
+import 'package:hcs/src/network/exception/dio_exceptions.dart';
+import 'package:hcs/src/network/services/dio_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'myorders_repository.g.dart';
 
 @Riverpod(keepAlive: true)
-MyOrdersRepository myOrdersRepository(Ref ref) =>
-    MyOrdersRepository(ref.watch(networkServiceProvider()));
+MyOrdersRepository myOrdersRepository(Ref ref) {
+  final networkService = ref.watch(networkServiceProvider);
+  return MyOrdersRepository(MyOrdersDataSource(networkService));
+}
 
+/// Every method throws when the request fails, so a returned response always
+/// has non-null `data`. HTTP errors surface as `ApiException`s, backend errors
+/// (and unparsable bodies) as an [AppException] holding the server message.
 class MyOrdersRepository {
-  final NetworkService _networkService;
+  MyOrdersRepository(this._remoteDatasource);
 
-  MyOrdersRepository(this._networkService);
+  final MyOrdersDataSource _remoteDatasource;
 
-  Future<ServicesOrders> getServicesOrders({
+  Future<ApiResponse<ServicesOrder>> getServicesOrders({
     required int page,
-    required String status,
-    required String orderSearched,
+    String? status,
+    String? orderSearched,
+    String? dateType,
+    String? date,
+    String? shiftType,
   }) async {
-    final response = await _networkService.get(
-      ApiConstance.myServicesOrders(
-        page: page.toString(),
-        status: status,
-        orderSearched: orderSearched,
-      ),
+    final response = await _remoteDatasource.getServicesOrders(
+      page: page,
+      status: status,
+      orderSearched: orderSearched,
+      date: date,
+      dateType: dateType,
+      shiftType: shiftType,
     );
-
-    if (response.statusCode == 200) {
-      return ServicesOrders.fromJson(response.data);
-    } else {
-      throw Exception(response.message ?? 'Failed to get Services Orders');
-    }
+    return _requireData(response);
   }
 
-  Future<OrdersDetails> getServicesOrderDetails({
+  Future<ApiResponse<OrderDetails>> getServicesOrderDetails({
     required String serviceOrderId,
   }) async {
-    final response = await _networkService.get(
-      ApiConstance.getServiceOrderDetails(serviceOrderId: serviceOrderId),
+    final response = await _remoteDatasource.getOderDetails(
+      serviceOrderId: serviceOrderId,
     );
-
-    if (response.statusCode == 200) {
-      return OrdersDetails.fromJson(response.data);
-    } else {
-      throw Exception(
-        response.message ?? 'Failed to get Services Order Details',
-      );
-    }
+    return _requireData(response);
   }
 
-  Future<bool> orderCancelltion({required String serviceOrderId}) async {
-    var data = FormData.fromMap({'service_order_id': serviceOrderId});
-    final response = await _networkService.post(
-      ApiConstance.orderCancelltion(),
-      data,
+  Future<ApiResponse<List>> orderCancelltion({
+    required String serviceOrderId,
+  }) async {
+    final response = await _remoteDatasource.orderCancelltion(
+      serviceOrderId: serviceOrderId,
     );
+    return _requireData(response);
+  }
 
-    if (response.statusCode == 200) {
-      return true;
-    } else {
-      throw Exception(response.message ?? 'Failed to cancel the orders');
-    }
+  Future<AppointmentModel> getAppontments({
+    required int page,
+    required String orderId,
+    String? dateType,
+  }) {
+    return _remoteDatasource.getAppointments(
+      page: page,
+      orderId: orderId,
+      dateType: dateType,
+    );
+  }
+
+  ApiResponse<T> _requireData<T>(ApiResponse<T> response) {
+    if (response.data == null) throw AppException(response.message);
+    return response;
   }
 }

@@ -9,48 +9,44 @@ import 'package:hcs/src/enums/service_type.dart';
 import 'package:hcs/src/manager/app_strings.dart';
 import 'package:hcs/src/routing/app_router.gr.dart';
 import 'package:hcs/src/shared_widgets/custom_appbar.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 @RoutePage()
-class HomeContentScreen extends ConsumerStatefulWidget {
+class HomeContentScreen extends ConsumerWidget {
   const HomeContentScreen({super.key});
 
-  @override
-  ConsumerState<HomeContentScreen> createState() => _HomeContentState();
-}
-
-class _HomeContentState extends ConsumerState<HomeContentScreen> {
-  List<ServiceType> list = [
+  static const List<ServiceType> _services = [
     ServiceType.onCall,
     ServiceType.packages,
     ServiceType.deepClean,
     ServiceType.maintenance,
+    ServiceType.overtime,
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    // Future(() => ref.read(customerControllerProvider.notifier).fetchCostumers());
+  /// The booking state is autoDispose: it is kept alive until the flow is left,
+  /// otherwise the selected service is lost before the next screen listens.
+  Future<void> _openService(
+    BuildContext context,
+    WidgetRef ref,
+    ServiceType service,
+  ) async {
+    final bookingState = ref.listenManual(
+      availabilityControllerProvider,
+      (_, _) {},
+    );
+    ref
+        .read(availabilityControllerProvider.notifier)
+        .selectService(service.apiValue);
+    await context.pushRoute(CustomerRoute(serviceType: service));
+    bookingState.close();
   }
 
   @override
-  Widget build(BuildContext context) {
-    // final homeState = ref.watch(customerControllerProvider);
-
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      // body: homeState.homeStates == RequestStates.loaded
-      //     ? _buildContent(homeState.homeBlock!)
-      //     : homeState.homeStates == RequestStates.loading
-      //     ? const Center(child: FadeCircleLoadingIndicator())
-      //     : homeState.homeStates == RequestStates.error
-      //     ? AppErrorWidget(
-      //         onTap: () => Future(
-      //           () =>
-      //               ref.read(customerControllerProvider.notifier).fetchHomeBlocks(),
-      //         ),
-      //       )
-      //     : SizedBox.shrink(),
+      appBar: CustomAppbar(isHome: true, withouTitle: true),
       body: SingleChildScrollView(
-        physics: BouncingScrollPhysics(),
+        physics: const BouncingScrollPhysics(),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
@@ -61,52 +57,26 @@ class _HomeContentState extends ConsumerState<HomeContentScreen> {
                 padding: EdgeInsets.symmetric(vertical: 32.h),
                 child: Text(
                   context.tr(AppStrings.chooseServices),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.displayMedium!.copyWith(fontSize: 20.sp),
+                  style: AppTextStyle.poppinsMedium20,
                 ),
               ),
-              Consumer(
-                builder: (context, ref, child) {
-                  var availabilityNotifier = ref.read(
-                    availabilityControllerProvider.notifier,
-                  );
-
-                  return ListView.separated(
-                    itemCount: 4,
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemBuilder: (BuildContext context, int index) {
-                      return GestureDetector(
-                        onTap: index < 2
-                            ? () {
-                                availabilityNotifier.selectService(
-                                  serviceTypeToString(list[index]),
-                                );
-
-                                context.pushRoute(
-                                  CustomerRoute(serviceType: list[index]),
-                                );
-                              }
-                            : null,
-
-                        child: ServiceCard(
-                          serviceType: list[index],
-                          enabled: index < 2,
-                        ),
-                      );
-                    },
-                    separatorBuilder: (context, index) {
-                      return 24.verticalSpace;
-                    },
+              ListView.separated(
+                itemCount: _services.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final service = _services[index];
+                  return GestureDetector(
+                    onTap: () => _openService(context, ref, service),
+                    child: ServiceCard(serviceType: service),
                   );
                 },
+                separatorBuilder: (_, _) => 24.verticalSpace,
               ),
             ],
           ),
         ),
       ),
-      appBar: CustomAppbar(isHome: true,withouTitle: true,),
     );
   }
 }

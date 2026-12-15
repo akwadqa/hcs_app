@@ -6,22 +6,67 @@ part of 'myorders_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$myOrdersControllerHash() =>
-    r'6f56bfa0f71149b9c06f636fc84b0a27d8704bc7';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Holds the order filters and dispatches search / filters to the orders
+/// controller of the visible tab.
 
-/// See also [MyOrdersController].
 @ProviderFor(MyOrdersController)
-final myOrdersControllerProvider =
-    AutoDisposeNotifierProvider<MyOrdersController, MyOrdersState>.internal(
-      MyOrdersController.new,
-      name: r'myOrdersControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$myOrdersControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final myOrdersControllerProvider = MyOrdersControllerProvider._();
 
-typedef _$MyOrdersController = AutoDisposeNotifier<MyOrdersState>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+/// Holds the order filters and dispatches search / filters to the orders
+/// controller of the visible tab.
+final class MyOrdersControllerProvider
+    extends $NotifierProvider<MyOrdersController, OrdersFilterState> {
+  /// Holds the order filters and dispatches search / filters to the orders
+  /// controller of the visible tab.
+  MyOrdersControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'myOrdersControllerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$myOrdersControllerHash();
+
+  @$internal
+  @override
+  MyOrdersController create() => MyOrdersController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(OrdersFilterState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<OrdersFilterState>(value),
+    );
+  }
+}
+
+String _$myOrdersControllerHash() =>
+    r'bbe67650cd6168ae480f894543e1d5b1cefa68d1';
+
+/// Holds the order filters and dispatches search / filters to the orders
+/// controller of the visible tab.
+
+abstract class _$MyOrdersController extends $Notifier<OrdersFilterState> {
+  OrdersFilterState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<OrdersFilterState, OrdersFilterState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<OrdersFilterState, OrdersFilterState>,
+              OrdersFilterState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

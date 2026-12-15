@@ -1,106 +1,137 @@
-import 'package:flutter/material.dart';
 import 'package:hcs/features/Home/Customer/data/models/add_cutomer_mdoel.dart';
 import 'package:hcs/features/Home/Customer/data/models/customers_model.dart';
 import 'package:hcs/features/Home/Customer/data/repositories/customer_repository.dart';
 import 'package:hcs/features/Home/Customer/presentation/controllers/customer_state.dart';
-import 'package:hcs/src/enums/request_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'customer_controller.g.dart';
 
+/// Customer list (search + pagination), selected customer and add customer.
+///
+/// Known behavior kept on purpose: loading, searching or paginating the list
+/// clears [CustomerState.selectedCustomer], and selecting a customer clears
+/// [CustomerState.currentCustomersPage] (no more pages are loaded after it).
 @riverpod
 class CustomerController extends _$CustomerController {
+  static const int _firstPage = 1;
+
+  int _latestCustomersRequest = 0;
+
   @override
   CustomerState build() => const CustomerState();
 
   Future<void> addCustomer(AddCustomerParams params) async {
-    state = state.copyWith(customersStates: RequestStates.loading);
+    final repository = ref.read(customerRepositoryProvider);
+    final requestId = ++_latestCustomersRequest;
+    state = state.copyWith(
+      customers: const AsyncLoading(),
+      addCustomer: const AsyncLoading(),
+      currentCustomersPage: null,
+      selectedCustomer: null,
+    );
 
     try {
-      final homeRepo = ref.read(customerRepositoryProvider);
-      await homeRepo.addCustomer(params: params);
-
-      fetchCostumers();
-      // state = state.copyWith(customersStates: RequestStates.loaded);
-    } catch (e) {
+      await repository.addCustomer(params: params);
+      if (!ref.mounted) return;
+      await fetchCostumers();
+      if (!ref.mounted) return;
+      state = state.copyWith(addCustomer: const AsyncData(null));
+    } catch (e, st) {
+      if (!ref.mounted) return;
+      final isLatest = requestId == _latestCustomersRequest;
       state = state.copyWith(
-        customersStates: RequestStates.error,
-        customersMessage: e.toString(),
+        customers: isLatest ? AsyncError(e, st) : state.customers,
+        addCustomer: AsyncError(e, st),
+        currentCustomersPage: null,
+        selectedCustomer: null,
       );
     }
   }
 
-  Future<void> toggleCustomer(Customers? selectedCustomer) async {
-    if (state.selectedCustomer?.customerId == selectedCustomer?.customerId) {
-      state = state.copyWith(selectedCustomer: null);
-    } else {
-      state = state.copyWith(selectedCustomer: selectedCustomer);
-    }
+  void toggleCustomer(Customers? selectedCustomer) {
+    final isSameCustomer =
+        state.selectedCustomer?.customerId == selectedCustomer?.customerId;
+    state = state.copyWith(
+      selectedCustomer: isSameCustomer ? null : selectedCustomer,
+      currentCustomersPage: null,
+    );
   }
 
-  searchCustomer(String customerName) {
-    state = state.copyWith(customerSearchedFor: customerName);
+  void searchCustomer(String customerName) {
+    state = state.copyWith(
+      customerSearchedFor: customerName,
+      currentCustomersPage: null,
+      selectedCustomer: null,
+    );
     fetchCostumers();
   }
 
   Future<void> fetchCostumers() async {
-    state = state.copyWith(customersStates: RequestStates.loading);
+    final repository = ref.read(customerRepositoryProvider);
+    final requestId = ++_latestCustomersRequest;
+    bool isOutdated() => !ref.mounted || requestId != _latestCustomersRequest;
+
+    state = state.copyWith(
+      customers: const AsyncLoading(),
+      currentCustomersPage: null,
+      selectedCustomer: null,
+    );
 
     try {
-      final homeRepo = ref.read(customerRepositoryProvider);
-      final customersData = await homeRepo.getCustomers(
-        page: 1,
+      final response = await repository.getCustomers(
+        page: _firstPage,
         customerName: state.customerSearchedFor,
       );
+      if (isOutdated()) return;
 
-      int? nextPage;
-      //if there is a second page ?
-      if (customersData.pagination.totalPages > 1) {
-        nextPage = 2;
-      } else {
-        nextPage = null;
-      }
+      final totalPages = response.pagination?.totalPages ?? _firstPage;
       state = state.copyWith(
-        currentCustomersPage: nextPage,
-        customers: customersData.data,
-        // selectedCustomer: customersData.data[0],
-        customersStates: RequestStates.loaded,
-        customersMessage: '',
+        customers: AsyncData(response.data ?? []),
+        currentCustomersPage: totalPages > _firstPage ? _firstPage + 1 : null,
+        selectedCustomer: null,
       );
-    } catch (e) {
+    } catch (e, st) {
+      if (isOutdated()) return;
       state = state.copyWith(
-        customersStates: RequestStates.error,
-        customersMessage: e.toString(),
+        customers: AsyncError(e, st),
+        currentCustomersPage: null,
+        selectedCustomer: null,
       );
     }
   }
 
   Future<void> onLoadMoreCostumers() async {
+    final page = state.currentCustomersPage;
+    if (page == null) return;
+
+    final repository = ref.read(customerRepositoryProvider);
+    final requestId = ++_latestCustomersRequest;
+    bool isOutdated() => !ref.mounted || requestId != _latestCustomersRequest;
+
     try {
-      final homeRepo = ref.read(customerRepositoryProvider);
-      final customersData = await homeRepo.getCustomers(
-        page: state.currentCustomersPage!,
+      final response = await repository.getCustomers(
+        page: page,
         customerName: state.customerSearchedFor,
       );
+      if (isOutdated()) return;
 
-      int? nextPage;
-      //if we reach the limit or not ?
-      if (customersData.pagination.totalPages > customersData.pagination.page) {
-        nextPage = customersData.pagination.page + 1;
-      } else {
-        nextPage = null;
-      }
-
+      final pagination = response.pagination;
+      final hasNextPage =
+          pagination != null && pagination.totalPages > pagination.currentPage;
       state = state.copyWith(
-        currentCustomersPage: nextPage,
-        customers: [...state.customers, ...customersData.data],
-        customersStates: RequestStates.loaded,
-        customersMessage: '',
+        customers: AsyncData([
+          ...?state.customers.value,
+          ...?response.data,
+        ]),
+        currentCustomersPage: hasNextPage ? pagination.currentPage + 1 : null,
+        selectedCustomer: null,
       );
-    } catch (e) {
+    } catch (e, st) {
+      if (isOutdated()) return;
       state = state.copyWith(
-        customersStates: RequestStates.error,
-        customersMessage: e.toString(),
+        customers: AsyncError(e, st),
+        currentCustomersPage: null,
+        selectedCustomer: null,
       );
     }
   }

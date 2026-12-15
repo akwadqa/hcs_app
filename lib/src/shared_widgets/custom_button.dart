@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hcs/src/manager/font_family.dart';
 import 'package:hcs/src/theme/app_colors.dart';
 import 'package:hcs/src/theme/app_sizes.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
+/// Primary filled button. Pass `onPressed: null` to disable it.
 class CustomButton extends ElevatedButton {
   CustomButton({
     super.key,
@@ -19,15 +20,13 @@ class CustomButton extends ElevatedButton {
            fixedSize:
                fixedSize?.resolve({}) ??
                Size(AppSizes.authButtonWidth.w, AppSizes.authButtonHeight.h),
-           shadowColor: Colors.transparent,
+           shadowColor: AppColors.transparent,
          ),
          child: Text(
            title,
-           style: TextStyle(
-             fontSize: textSize ?? 16.sp,
-             fontWeight: FontWeight.w700,
+           style: AppTextStyle.instrumentSansBold16.copyWith(
+             fontSize: textSize,
              color: fontColor ?? AppColors.white,
-             fontFamily: FontFamily.instrumentSan,
            ),
          ),
        );

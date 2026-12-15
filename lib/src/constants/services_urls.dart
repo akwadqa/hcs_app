@@ -1,8 +1,13 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:hcs/src/constants/Api/dotenv_keys.dart';
+
+/// Base URLs read from the `.env` file. Call [init] after `dotenv.load`.
 abstract class ServicesUrls {
-  //!Development
-  static const String domain = 'https://domain.com';
+  static String baseUrl = '';
+  static String imageUrl = '';
 
-  // !Production
-
-  static const String baseUrl = '$domain/api.php?_d=';
+  static void init() {
+    baseUrl = dotenv.get(DotenvKeys.baseUrl);
+    imageUrl = dotenv.get(DotenvKeys.imageUrl);
+  }
 }

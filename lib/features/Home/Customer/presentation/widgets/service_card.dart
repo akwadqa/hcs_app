@@ -1,8 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/gen/assets.gen.dart';
 import 'package:hcs/src/enums/service_type.dart';
 import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class ServiceCard extends StatelessWidget {
   final ServiceType? serviceType;
@@ -10,14 +12,17 @@ class ServiceCard extends StatelessWidget {
 
   const ServiceCard({super.key, this.serviceType, this.enabled = true});
 
+  static const double _radius = 8;
+  static const double _disabledOpacity = 0.5;
+
   @override
   Widget build(BuildContext context) {
-    // Wrap in AbsorbPointer when disabled
+    final type = serviceType;
     Widget card = Container(
       width: 342.w,
       height: 150.h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(_radius),
         image: DecorationImage(
           image: AssetImage(Assets.images.dummycard.path),
           fit: BoxFit.cover,
@@ -34,16 +39,15 @@ class ServiceCard extends StatelessWidget {
           right: 50.w,
         ),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(_radius),
           gradient: AppColors.serviceCardGradient,
         ),
-        child: serviceType != null
+        child: type != null
             ? Text(
-                serviceTypeToString(serviceType!),
+                type.labelKey.tr(),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displayLarge!.copyWith(
-                  fontSize: 32.sp,
-                  fontWeight: FontWeight.w700,
+                style: AppTextStyle.poppinsBold32.copyWith(
+                  color: AppColors.white,
                 ),
               )
             : const SizedBox.shrink(),
@@ -51,8 +55,10 @@ class ServiceCard extends StatelessWidget {
     );
 
     if (!enabled) {
-      // Dim and block interactions
-      card = Opacity(opacity: 0.5, child: AbsorbPointer(child: card));
+      card = Opacity(
+        opacity: _disabledOpacity,
+        child: AbsorbPointer(child: card),
+      );
     }
 
     return card;

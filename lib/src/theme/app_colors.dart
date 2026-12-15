@@ -55,14 +55,9 @@ abstract class AppColors {
   static const Color profileName = Color(0xFFD1D3D4);
 
   static Color hexToColor(String? hex) {
-    // Remove the '#' character if it exists
-    // Prepend 'FF' to represent full opacity if there is no alpha component
     if (hex == null) return primary;
     return Color(int.parse(hex.replaceAll("#", "0xff")));
   }
-  //===================================================================
-  //===================================================================
-  //===================================================================
 
   static const MaterialColor primarySwatch = MaterialColor(
     0xFF1E71A3,
@@ -100,4 +95,47 @@ abstract class AppColors {
   static const Color lightPeach = Color(0xFFFFF5F1);
   static const Color dimGray = Color(0xFF555555);
   static const Color grayishCharcoal = Color(0xFF595959);
+
+  // Material palette values used by widgets
+  static const Color black = Color(0xFF000000);
+  static const Color black87 = Color(0xDD000000);
+  static const Color black38 = Color(0x61000000);
+  static const Color black12 = Color(0x1F000000);
+  static const Color materialGrey = Color(0xFF9E9E9E);
+  static const Color materialRed = Color(0xFFF44336);
+  static const Color materialGreen = Color(0xFF4CAF50);
+  static const Color transparent = Color(0x00000000);
+
+  // Order cards & details
+  static const Color cardTitleGrey = Color(0xFF767676);
+  static const Color cardValueDark = Color(0xFF27272A);
+  static const Color cardTotalGreen = Color(0xFF218B15);
+  static const Color cardBorderGrey = Color(0xFFD8D8D8);
+  static const Color cardDividerGrey = Color(0xFFE5E7EB);
+  static const Color lightBlueBackground = Color(0xFFEEF6FF);
+  static const Color lightPinkBackground = Color(0xFFFFEFF3);
+  static const Color paleBlueBackground = Color(0xFFE4F0FF);
+  static const Color lavenderBackground = Color(0xFFE5DEFF);
+  static const Color deepPurple = Color(0xFF512DA8);
+
+  // Order status colors
+  static const Color statusGreen = Color(0xFF2E7D32);
+  static const Color statusOrange = Color(0xFFE65100);
+  static const Color statusRed = Color(0xFFC62828);
+  static const Color statusGrey = Color(0xFF424242);
+  static const Color statusBlue = Color(0xFF1565C0);
+
+  // Order summary page
+  static const Color summaryBackground = Color(0xFFF3F5F9);
+  static const Color summaryCardBackground = Color(0xFFE8EEF9);
+  static const Color summaryAccentBlue = Color(0xFF4A6FA5);
+
+  // Toasts
+  static const Color toastDark = Color(0xFF222222);
+  static const Color toastRed = Color(0xFFF91717);
+  static const Color deepCleanGrey100 = Color(0xFFF5F5F5);
+  static const Color deepCleanGrey200 = Color(0xFFEEEEEE);
+  static const Color deepCleanGrey700 = Color(0xFF616161);
+  static const Color deepCleanRed400 = Color(0xFFEF5350);
+  static const Color ordersRed50 = Color(0xFFFFEBEE);
 }

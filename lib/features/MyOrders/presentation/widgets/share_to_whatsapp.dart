@@ -1,77 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hcs/features/MyOrders/data/models/orders_details_model.dart';
+import 'package:hcs/features/MyOrders/domain/models/appointment/appoitnment_model.dart';
+import 'package:hcs/features/MyOrders/domain/models/order_details/order_details_model.dart';
+import 'package:hcs/features/MyOrders/presentation/utils/order_share_message.dart';
 import 'package:hcs/src/theme/app_colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Shares an order (or one visit when [appointment] is given) to WhatsApp.
 class ShareToWhatsApp extends StatelessWidget {
   final String serviceOrderId;
-  final Details? orderDetails;
+  final OrderDetails? orderDetails;
+  final Appointment? appointment;
+
   const ShareToWhatsApp({
     super.key,
     required this.serviceOrderId,
     required this.orderDetails,
+    this.appointment,
   });
-  // https://www.waze.com/ul?ll=${orderDetails?.customer?.locationUrl?.split('=').last}
 
-  void shareToWhatsApp() async {
-    final String message =
-        '''
-Booking Number: $serviceOrderId
+  static const String _whatsAppSchemeUrl = 'whatsapp://send?text=';
+  static const String _whatsAppWebUrl = 'https://wa.me/?text=';
+  static const double _iconSize = 20;
 
-Supervisor Name: ${orderDetails?.supervisor?.supervisorName}
+  Future<void> shareToWhatsApp() async {
+    final message = Uri.encodeComponent(
+      OrderShareMessage.build(
+        serviceOrderId: serviceOrderId,
+        orderDetails: orderDetails,
+        appointment: appointment,
+      ),
+    );
 
-${orderDetails?.customer?.customerName}
-Zone ${orderDetails?.customer?.zone}, ${orderDetails?.customer?.location}
-Mobile: ${orderDetails?.customer?.phoneNumber}
-
-${orderDetails?.customer?.locationUrl ?? ""}
-
-Driver: ${orderDetails?.driver?.driverName}
-Date: ${orderDetails?.date}
-Service Type: ${orderDetails?.serviceType}
-
-Shift Type: ${orderDetails?.shiftType}
-Duration: ${orderDetails?.shiftType == "Full Day" ? "10 Hours" : "5 Hours"}
-Days: ${(orderDetails?.days as List?)?.join(', ')}
-Names of Cleaners: ${(orderDetails?.staffAppointment as List?)?.join(', ')}
-Cleaning Material: ${orderDetails?.withCleaningSupplies == 0 ? 'NO' : "YES"}
-${orderDetails?.note != null ? "Note: ${orderDetails?.note}" : ""}
-
-Payment collect by ${orderDetails?.methodOfPayment} QR ${orderDetails?.totalNetAmount}
-
-https://highclass.akwad.qa
-''';
-
-final waScheme = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(message)}');
-  final waWeb    = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(message)}');
-
-  // Try the WhatsApp app first
-  final launched = await launchUrl(
-    waScheme,
-    mode: LaunchMode.externalApplication,
-  ).catchError((_) => false);
-
-  if (launched == true) return;
-
-  // Fallback to web (needs a browser)
-  final webLaunched = await launchUrl(
-    waWeb,
-    mode: LaunchMode.externalApplication,
-  ).catchError((_) => false);
-
-  if (webLaunched != true) {
-    debugPrint('No app/browser available to handle WhatsApp link');
-    // Show a snackbar/toast to the user if you want
+    // Try the WhatsApp app first, then fall back to the web link.
+    if (await _launch(Uri.parse('$_whatsAppSchemeUrl$message'))) return;
+    await _launch(Uri.parse('$_whatsAppWebUrl$message'));
   }
 
+  Future<bool> _launch(Uri uri) async {
+    try {
+      return await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: shareToWhatsApp,
-      icon: Icon(Icons.share, size: 20.sp, color: AppColors.blueText),
+      icon: Icon(Icons.share, size: _iconSize.sp, color: AppColors.blueText),
     );
   }
 }

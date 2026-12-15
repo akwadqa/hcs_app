@@ -6,22 +6,79 @@ part of 'customer_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$customerControllerHash() =>
-    r'df0e96c1dc7d0b72052641f8d91c061b7d6207de';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Customer list (search + pagination), selected customer and add customer.
+///
+/// Known behavior kept on purpose: loading, searching or paginating the list
+/// clears [CustomerState.selectedCustomer], and selecting a customer clears
+/// [CustomerState.currentCustomersPage] (no more pages are loaded after it).
 
-/// See also [CustomerController].
 @ProviderFor(CustomerController)
-final customerControllerProvider =
-    AutoDisposeNotifierProvider<CustomerController, CustomerState>.internal(
-      CustomerController.new,
-      name: r'customerControllerProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$customerControllerHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final customerControllerProvider = CustomerControllerProvider._();
 
-typedef _$CustomerController = AutoDisposeNotifier<CustomerState>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+/// Customer list (search + pagination), selected customer and add customer.
+///
+/// Known behavior kept on purpose: loading, searching or paginating the list
+/// clears [CustomerState.selectedCustomer], and selecting a customer clears
+/// [CustomerState.currentCustomersPage] (no more pages are loaded after it).
+final class CustomerControllerProvider
+    extends $NotifierProvider<CustomerController, CustomerState> {
+  /// Customer list (search + pagination), selected customer and add customer.
+  ///
+  /// Known behavior kept on purpose: loading, searching or paginating the list
+  /// clears [CustomerState.selectedCustomer], and selecting a customer clears
+  /// [CustomerState.currentCustomersPage] (no more pages are loaded after it).
+  CustomerControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'customerControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$customerControllerHash();
+
+  @$internal
+  @override
+  CustomerController create() => CustomerController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CustomerState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CustomerState>(value),
+    );
+  }
+}
+
+String _$customerControllerHash() =>
+    r'fdfbe3dd49d147ff0ac2b9a12660233eac36f9b6';
+
+/// Customer list (search + pagination), selected customer and add customer.
+///
+/// Known behavior kept on purpose: loading, searching or paginating the list
+/// clears [CustomerState.selectedCustomer], and selecting a customer clears
+/// [CustomerState.currentCustomersPage] (no more pages are loaded after it).
+
+abstract class _$CustomerController extends $Notifier<CustomerState> {
+  CustomerState build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<CustomerState, CustomerState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<CustomerState, CustomerState>,
+              CustomerState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

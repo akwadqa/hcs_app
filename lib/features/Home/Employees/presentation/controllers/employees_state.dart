@@ -1,61 +1,22 @@
-import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
-import 'package:hcs/src/enums/request_state.dart';
 
-class EmployeesState extends Equatable {
-  //employees
-  final int? currentEmployeesPage;
-  final List<Employee> employees;
-  final RequestStates employeesStates;
-  final String? employeesMessage;
-  final List<Employee> selectedEmployees;
-  final String employeeSearchedFor;
+part 'employees_state.freezed.dart';
 
-  //service category
-  final String serviceCategory;
+/// `ServiceCategory.flexible.apiValue` (annotations need a constant).
+const String _defaultServiceCategory = 'Flexible';
 
-  const EmployeesState({
-    //employees
-    this.currentEmployeesPage=1,
-    this.employees = const [],
-    this.employeesStates = RequestStates.init,
-    this.employeesMessage = '',
-    this.selectedEmployees = const [],
-    this.employeeSearchedFor = '',
-    //service category
-    this.serviceCategory = 'Flexible',
-  });
-  EmployeesState copyWith({
-    //employees
-    int? currentEmployeesPage,
-    List<Employee>? employees,
-    RequestStates? employeesStates,
-    String? employeesMessage,
-    List<Employee>? selectedEmployees,
-    String? employeeSearchedFor,
-    bool setCurrentEmployeesPage = false, 
-    //service category
-    String? serviceCategory,
-  }) {
-    return EmployeesState(
-      //employees
-  currentEmployeesPage:currentEmployeesPage ?? this.currentEmployeesPage,
-            employees: employees ?? this.employees,
-      employeesStates: employeesStates ?? this.employeesStates,
-      employeesMessage: employeesMessage ?? this.employeesMessage,
-      selectedEmployees: selectedEmployees ?? this.selectedEmployees,
-      employeeSearchedFor: employeeSearchedFor ?? this.employeeSearchedFor,
-      //service category
-      serviceCategory: serviceCategory ?? this.serviceCategory,
-    );
-  }
+@freezed
+abstract class EmployeesState with _$EmployeesState {
+  const factory EmployeesState({
+    @Default(1) int? currentEmployeesPage,
+    @Default(AsyncLoading()) AsyncValue<List<Employee>> employees,
+    @Default([]) List<Employee> selectedEmployees,
+    @Default('') String employeeSearchedFor,
+    @Default(_defaultServiceCategory) String serviceCategory,
 
-  @override
-  List<Object?> get props => [
-    //employees
-    currentEmployeesPage,
-    employees,
-    employeesStates,
-    employeesMessage, selectedEmployees, employeeSearchedFor, serviceCategory,
-  ];
+    /// Typed hours; `null` means the default of the selected shift.
+    String? overtimeHours,
+  }) = _EmployeesState;
 }

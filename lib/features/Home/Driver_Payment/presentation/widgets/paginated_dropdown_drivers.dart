@@ -1,11 +1,15 @@
 import 'dart:async';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hcs/src/theme/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/features/Home/Driver_Payment/data/models/drivers_model.dart';
 import 'package:hcs/features/Home/Driver_Payment/presentation/controllers/drivers_payment_controllers.dart';
+import 'package:hcs/features/Home/Driver_Payment/presentation/utils/driver_payment_strings.dart';
 import 'package:hcs/src/shared_widgets/fade_circle_loading_indicator.dart';
+import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class PaginatedDriverDropdown extends ConsumerStatefulWidget {
   final bool enabled;
@@ -24,6 +28,13 @@ class PaginatedDriverDropdown extends ConsumerStatefulWidget {
 
 class PaginatedDriverDropdownState
     extends ConsumerState<PaginatedDriverDropdown> {
+  static const double _loadMoreThreshold = 100;
+  static const Duration _loadMoreDebounce = Duration(milliseconds: 500);
+  static const double _overlayGap = 5;
+  static const double _overlayElevation = 4;
+  static const double _radius = 8;
+  static const double _searchPadding = 8.0;
+
   Timer? _loadMoreTimer;
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlay;
@@ -41,7 +52,6 @@ class PaginatedDriverDropdownState
     super.initState();
     _scrollController = ScrollController()..addListener(_onScroll);
     _searchController = TextEditingController()..addListener(_onSearchChanged);
-    // WidgetsBinding.instance.addPostFrameCallback((_) => _initOverlay());
   }
 
   @override
@@ -61,19 +71,15 @@ class PaginatedDriverDropdownState
     _overlay?.markNeedsBuild();
   }
 
-  // void _initOverlay() {
-  //   if (mounted) _openOverlay();
-  // }
-
   void _onScroll() {
-    final driverState = ref.read(driversPaymentControllerProvider);
-    final hasMore = driverState.currentDriversPage != null;
+    final hasMore =
+        ref.read(driversPaymentControllerProvider).currentDriversPage != null;
 
     if (_scrollController.position.pixels >
-            _scrollController.position.maxScrollExtent - 100 &&
+            _scrollController.position.maxScrollExtent - _loadMoreThreshold &&
         hasMore) {
       _loadMoreTimer?.cancel();
-      _loadMoreTimer = Timer(const Duration(milliseconds: 500), () {
+      _loadMoreTimer = Timer(_loadMoreDebounce, () {
         ref.read(driversPaymentControllerProvider.notifier).onLoadMoreDrivers();
       });
     }
@@ -91,40 +97,41 @@ class PaginatedDriverDropdownState
     _targetWidth = renderBox.size.width;
     _targetHeight = renderBox.size.height;
 
-    _overlay = OverlayEntry(
+    final overlay = OverlayEntry(
       builder: (context) {
         return Consumer(
           builder: (context, ref, child) {
             final driverState = ref.watch(driversPaymentControllerProvider);
-            final filteredItems = driverState.drivers
-                .where(
-                  (driver) =>
-                      driver.fullName.toLowerCase().contains(_searchTerm),
-                )
-                .toList();
+            final filteredItems =
+                (driverState.drivers.value ?? const <Driver>[])
+                    .where(
+                      (driver) =>
+                          driver.fullName.toLowerCase().contains(_searchTerm),
+                    )
+                    .toList();
 
             return Positioned(
               width: _targetWidth,
               child: CompositedTransformFollower(
                 link: _layerLink,
                 showWhenUnlinked: false,
-                offset: Offset(0, _targetHeight + 5),
+                offset: Offset(0, _targetHeight + _overlayGap),
                 child: Material(
-                  elevation: 4,
-                  borderRadius: BorderRadius.circular(8),
+                  elevation: _overlayElevation,
+                  borderRadius: BorderRadius.circular(_radius),
                   child: SizedBox(
                     height: 300.h,
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.all(_searchPadding),
                           child: TextField(
                             controller: _searchController,
                             decoration: InputDecoration(
-                              hintText: 'Search drivers...',
+                              hintText: DriverPaymentStrings.searchDrivers.tr(),
                               prefixIcon: const Icon(Icons.search),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(_radius),
                               ),
                               isDense: true,
                             ),
@@ -142,7 +149,7 @@ class PaginatedDriverDropdownState
                             itemBuilder: (_, index) {
                               if (index >= filteredItems.length) {
                                 return const Padding(
-                                  padding: EdgeInsets.all(8),
+                                  padding: EdgeInsets.all(_searchPadding),
                                   child: Center(
                                     child: FadeCircleLoadingIndicator(),
                                   ),
@@ -172,7 +179,8 @@ class PaginatedDriverDropdownState
       },
     );
 
-    Overlay.of(context).insert(_overlay!);
+    _overlay = overlay;
+    Overlay.of(context).insert(overlay);
   }
 
   void _selectItem(Driver d) {
@@ -181,11 +189,8 @@ class PaginatedDriverDropdownState
   }
 
   void _closeOverlay() {
-    // Only clear & remove if we're still mounted
-    if (_overlay != null) {
-      _overlay!.remove();
-      _overlay = null;
-    }
+    _overlay?.remove();
+    _overlay = null;
     if (mounted) {
       _searchController.clear();
       _searchTerm = '';
@@ -212,12 +217,18 @@ class PaginatedDriverDropdownState
             : null,
         child: InputDecorator(
           decoration: InputDecoration(
-            hintText: selectedDriver?.fullName ?? 'Select Driver',
+            hintText:
+                selectedDriver?.fullName ??
+                DriverPaymentStrings.selectDriver.tr(),
             isDense: true,
             enabled: widget.enabled,
             filled: true,
-            fillColor: widget.enabled ? Colors.white : AppColors.unSelectedGrey,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            fillColor: widget.enabled
+                ? AppColors.white
+                : AppColors.unSelectedGrey,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(_radius),
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -225,8 +236,7 @@ class PaginatedDriverDropdownState
               Expanded(
                 child: Text(
                   selectedDriver?.fullName ?? '',
-                  style: Theme.of(context).inputDecorationTheme.hintStyle!
-                      .copyWith(color: AppColors.blackText),
+                  style: AppTextStyle.instrumentSansRegular14,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

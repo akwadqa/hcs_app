@@ -1,11 +1,15 @@
 import 'dart:async';
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hcs/features/Home/Customer/data/models/customers_model.dart';
-import 'package:hcs/src/theme/app_colors.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hcs/features/Home/Customer/presentation/controllers/customer_controller.dart';
+import 'package:hcs/features/Home/Customer/presentation/utils/customer_strings.dart';
 import 'package:hcs/src/shared_widgets/fade_circle_loading_indicator.dart';
+import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
 class PaginatedCustomerDropdown extends ConsumerStatefulWidget {
   final bool enabled;
@@ -24,6 +28,13 @@ class PaginatedCustomerDropdown extends ConsumerStatefulWidget {
 
 class PaginatedCustomerDropdownState
     extends ConsumerState<PaginatedCustomerDropdown> {
+  static const double _loadMoreThreshold = 100;
+  static const Duration _loadMoreDebounce = Duration(milliseconds: 500);
+  static const double _overlayGap = 5;
+  static const double _radius = 8;
+  static const double _elevation = 4;
+  static const double _padding = 8;
+
   Timer? _loadMoreTimer;
   final LayerLink _layerLink = LayerLink();
   OverlayEntry? _overlay;
@@ -49,9 +60,7 @@ class PaginatedCustomerDropdownState
   void dispose() {
     _loadMoreTimer?.cancel();
     _searchController.removeListener(_onSearchChanged);
-
     _closeOverlay();
-
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -67,14 +76,14 @@ class PaginatedCustomerDropdownState
   }
 
   void _onScroll() {
-    final customerState = ref.read(customerControllerProvider);
-    final hasMore = customerState.currentCustomersPage != null;
+    final hasMore =
+        ref.read(customerControllerProvider).currentCustomersPage != null;
 
     if (_scrollController.position.pixels >
-            _scrollController.position.maxScrollExtent - 100 &&
+            _scrollController.position.maxScrollExtent - _loadMoreThreshold &&
         hasMore) {
       _loadMoreTimer?.cancel();
-      _loadMoreTimer = Timer(const Duration(milliseconds: 500), () {
+      _loadMoreTimer = Timer(_loadMoreDebounce, () {
         ref.read(customerControllerProvider.notifier).onLoadMoreCostumers();
       });
     }
@@ -92,12 +101,21 @@ class PaginatedCustomerDropdownState
     _targetWidth = renderBox.size.width;
     _targetHeight = renderBox.size.height;
 
-    _overlay = OverlayEntry(
+    final overlay = OverlayEntry(
       builder: (context) {
         return Consumer(
           builder: (context, ref, child) {
-            final customerState = ref.watch(customerControllerProvider);
-            final filteredItems = customerState.customers
+            final customers =
+                ref.watch(
+                  customerControllerProvider.select((s) => s.customers.value),
+                ) ??
+                [];
+            final hasMore = ref.watch(
+              customerControllerProvider.select(
+                (s) => s.currentCustomersPage != null,
+              ),
+            );
+            final filteredItems = customers
                 .where(
                   (cust) =>
                       cust.customerName.toLowerCase().contains(_searchTerm),
@@ -109,23 +127,24 @@ class PaginatedCustomerDropdownState
               child: CompositedTransformFollower(
                 link: _layerLink,
                 showWhenUnlinked: false,
-                offset: Offset(0, _targetHeight + 5),
+                offset: Offset(0, _targetHeight + _overlayGap),
                 child: Material(
-                  elevation: 4,
-                  borderRadius: BorderRadius.circular(8),
+                  elevation: _elevation,
+                  borderRadius: BorderRadius.circular(_radius),
                   child: SizedBox(
                     height: 300.h,
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.all(_padding),
                           child: TextField(
                             controller: _searchController,
                             decoration: InputDecoration(
-                              hintText: 'Search customers...',
+                              hintText: CustomerStrings.searchCustomersHint
+                                  .tr(),
                               prefixIcon: const Icon(Icons.search),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(_radius),
                               ),
                               isDense: true,
                             ),
@@ -136,14 +155,11 @@ class PaginatedCustomerDropdownState
                             shrinkWrap: true,
                             controller: _scrollController,
                             itemCount:
-                                filteredItems.length +
-                                (customerState.currentCustomersPage != null
-                                    ? 1
-                                    : 0),
+                                filteredItems.length + (hasMore ? 1 : 0),
                             itemBuilder: (_, index) {
                               if (index >= filteredItems.length) {
                                 return const Padding(
-                                  padding: EdgeInsets.all(8),
+                                  padding: EdgeInsets.all(_padding),
                                   child: Center(
                                     child: FadeCircleLoadingIndicator(),
                                   ),
@@ -172,8 +188,8 @@ class PaginatedCustomerDropdownState
         );
       },
     );
-
-    Overlay.of(context).insert(_overlay!);
+    _overlay = overlay;
+    Overlay.of(context).insert(overlay);
   }
 
   void _selectItem(Customers c) {
@@ -182,11 +198,8 @@ class PaginatedCustomerDropdownState
   }
 
   void _closeOverlay() {
-    // Only clear & remove if we're still mounted
-    if (_overlay != null) {
-      _overlay!.remove();
-      _overlay = null;
-    }
+    _overlay?.remove();
+    _overlay = null;
     if (mounted) {
       _searchController.clear();
       _searchTerm = '';
@@ -213,12 +226,18 @@ class PaginatedCustomerDropdownState
             : null,
         child: InputDecorator(
           decoration: InputDecoration(
-            hintText: selectedCustomer?.customerName ?? 'Select Customer',
+            hintText:
+                selectedCustomer?.customerName ??
+                CustomerStrings.selectCustomer.tr(),
             isDense: true,
             enabled: widget.enabled,
             filled: true,
-            fillColor: widget.enabled ? Colors.white : AppColors.unSelectedGrey,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            fillColor: widget.enabled
+                ? AppColors.white
+                : AppColors.unSelectedGrey,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(_radius),
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -226,8 +245,7 @@ class PaginatedCustomerDropdownState
               Expanded(
                 child: Text(
                   selectedCustomer?.customerName ?? '',
-                  style: Theme.of(context).inputDecorationTheme.hintStyle!
-                      .copyWith(color: AppColors.blackText),
+                  style: AppTextStyle.instrumentSansRegular14,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

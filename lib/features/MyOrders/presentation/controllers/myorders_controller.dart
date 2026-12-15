@@ -1,264 +1,70 @@
-import 'package:hcs/features/MyOrders/data/repositories/myorders_repository.dart';
-import 'package:hcs/features/MyOrders/presentation/controllers/myorders_state.dart';
-import 'package:hcs/src/enums/request_state.dart';
+import 'package:hcs/features/MyOrders/presentation/controllers/custom_date_orders_controller.dart';
+import 'package:hcs/features/MyOrders/presentation/controllers/today_orders_controller.dart';
+import 'package:hcs/features/MyOrders/presentation/controllers/tomorrow_orders_controller.dart';
+import 'package:hcs/features/MyOrders/presentation/utils/my_orders_tabs.dart';
+import 'package:hcs/src/enums/orders_status_enums.dart';
+import 'package:hcs/src/enums/shift_type_enum.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import 'myorders_state.dart';
 
 part 'myorders_controller.g.dart';
 
-@riverpod
+/// Holds the order filters and dispatches search / filters to the orders
+/// controller of the visible tab.
+@Riverpod(keepAlive: true)
 class MyOrdersController extends _$MyOrdersController {
   @override
-  MyOrdersState build() => const MyOrdersState();
+  OrdersFilterState build() => const OrdersFilterState();
 
-  Future<void> fetchApprovedOrders() async {
-    state = state.copyWith(approvedOrdersStates: RequestStates.loading);
-
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      final ordersData = await myOrdersRepo.getServicesOrders(
-        page: 1,
-        status: 'Approved',
-        orderSearched: state.orderSearchedFor,
-      );
-
-      int? nextPage;
-      //if there is a second page ?
-      if (ordersData.pagination.totalPages > 1) {
-        nextPage = 2;
-      } else {
-        nextPage = null;
-      }
-      state = state.copyWith(
-        currentApprovedOrdersPage: nextPage,
-        approvedOrders: ordersData.data,
-        approvedOrdersStates: RequestStates.loaded,
-        ordersMessage: '',
-      );
-    } catch (e) {
-      state = state.copyWith(
-        approvedOrdersStates: RequestStates.error,
-        ordersMessage: e.toString(),
-      );
-    }
-  }
-
-  Future<void> onLoadMoreApprovedOrders() async {
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      final ordersData = await myOrdersRepo.getServicesOrders(
-        page: state.currentApprovedOrdersPage!,
-        status: 'Approved',
-        orderSearched: state.orderSearchedFor,
-      );
-
-      int? nextPage;
-      //if we reach the limit or not ?
-      if (ordersData.pagination.totalPages > ordersData.pagination.page) {
-        nextPage = ordersData.pagination.page + 1;
-      } else {
-        nextPage = null;
-      }
-      state = state.copyWith(
-        currentApprovedOrdersPage: nextPage,
-        approvedOrders: [...state.approvedOrders, ...ordersData.data],
-        approvedOrdersStates: RequestStates.loaded,
-        ordersMessage: '',
-      );
-    } catch (e) {
-      state = state.copyWith(
-        approvedOrdersStates: RequestStates.error,
-        ordersMessage: e.toString(),
-      );
-    }
-  }
-
-  Future<void> fetchPendingOrders() async {
-    state = state.copyWith(pendingOrdersStates: RequestStates.loading);
-
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      final ordersData = await myOrdersRepo.getServicesOrders(
-        page: 1,
-        status: 'Pending',
-        orderSearched: state.orderSearchedFor,
-      );
-
-      int? nextPage;
-      //if there is a second page ?
-      if (ordersData.pagination.totalPages > 1) {
-        nextPage = 2;
-      } else {
-        nextPage = null;
-      }
-      state = state.copyWith(
-        currentPendingOrdersPage: nextPage,
-        pendingOrders: ordersData.data,
-        pendingOrdersStates: RequestStates.loaded,
-        ordersMessage: '',
-      );
-    } catch (e) {
-      state = state.copyWith(
-        pendingOrdersStates: RequestStates.error,
-        ordersMessage: e.toString(),
-      );
-    }
-  }
-
-  Future<void> onLoadMorePendingOrders() async {
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      final ordersData = await myOrdersRepo.getServicesOrders(
-        page: state.currentPendingOrdersPage!,
-        status: 'Pending',
-        orderSearched: state.orderSearchedFor,
-      );
-
-      int? nextPage;
-      //if we reach the limit or not ?
-      if (ordersData.pagination.totalPages > ordersData.pagination.page) {
-        nextPage = ordersData.pagination.page + 1;
-      } else {
-        nextPage = null;
-      }
-      state = state.copyWith(
-        currentPendingOrdersPage: nextPage,
-        pendingOrders: [...state.pendingOrders, ...ordersData.data],
-        pendingOrdersStates: RequestStates.loaded,
-        ordersMessage: '',
-      );
-    } catch (e) {
-      state = state.copyWith(
-        pendingOrdersStates: RequestStates.error,
-        ordersMessage: e.toString(),
-      );
-    }
-  }
-
-  searchOrder({required String searchedOrder, required int tabIndex}) {
-    state = state.copyWith(orderSearchedFor: searchedOrder);
+  void searchOrder({required String searchedOrder, required int tabIndex}) {
     switch (tabIndex) {
-      case 0:
-        fetchApprovedOrders();
-        break;
-
-      case 1:
-        fetchPendingOrders();
-        break;
-
-      case 2:
-        fetchCancelledOrders();
-        break;
+      case MyOrdersTabs.customDate:
+        ref
+            .read(customDateOrdersControllerProvider.notifier)
+            .applySearch(searchedOrder);
+      case MyOrdersTabs.tomorrow:
+        ref
+            .read(tomorrowOrdersControllerProvider.notifier)
+            .applySearch(searchedOrder);
       default:
-        fetchApprovedOrders();
+        ref
+            .read(todayOrdersControllerProvider.notifier)
+            .applySearch(searchedOrder);
     }
   }
 
-  Future<void> fetchCancelledOrders() async {
-    state = state.copyWith(cancelledOrdersStates: RequestStates.loading);
-
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      final ordersData = await myOrdersRepo.getServicesOrders(
-        page: 1,
-        status: 'Cancelled',
-        orderSearched: state.orderSearchedFor,
-      );
-
-      int? nextPage;
-      //if there is a second page ?
-      if (ordersData.pagination.totalPages > 1) {
-        nextPage = 2;
-      } else {
-        nextPage = null;
-      }
-      state = state.copyWith(
-        currentCancelledOrdersPage: nextPage,
-        cancelledOrders: ordersData.data,
-        cancelledOrdersStates: RequestStates.loaded,
-        ordersMessage: '',
-      );
-    } catch (e) {
-      state = state.copyWith(
-        cancelledOrdersStates: RequestStates.error,
-        ordersMessage: e.toString(),
-      );
-    }
+  /// A `null` status keeps the current one.
+  void updateStatus(OrderStatus? status) {
+    if (status == null) return;
+    state = state.copyWith(status: status);
   }
 
-  Future<void> onLoadMoreCancelledOrders() async {
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      final ordersData = await myOrdersRepo.getServicesOrders(
-        page: state.currentCancelledOrdersPage!,
-        status: 'Cancelled',
-        orderSearched: state.orderSearchedFor,
-      );
-
-      int? nextPage;
-      //if we reach the limit or not ?
-      if (ordersData.pagination.totalPages > ordersData.pagination.page) {
-        nextPage = ordersData.pagination.page + 1;
-      } else {
-        nextPage = null;
-      }
-      state = state.copyWith(
-        currentCancelledOrdersPage: nextPage,
-        cancelledOrders: [...state.cancelledOrders, ...ordersData.data],
-        cancelledOrdersStates: RequestStates.loaded,
-        ordersMessage: '',
-      );
-    } catch (e) {
-      state = state.copyWith(
-        cancelledOrdersStates: RequestStates.error,
-        ordersMessage: e.toString(),
-      );
-    }
+  /// A `null` shift keeps the current one.
+  void updateShiftType(ShiftTypeEnum? shiftType) {
+    if (shiftType == null) return;
+    state = state.copyWith(shiftType: shiftType);
   }
 
-  Future<void> fetchOrdersDetails({required String serviceOrderID}) async {
-    state = state.copyWith(
-      ordersDetailsStates: RequestStates.loading,
-      orderCancelltionStates: RequestStates.init,
-    );
+  void clearFilters() => state = const OrdersFilterState();
 
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      final ordersDetails = await myOrdersRepo.getServicesOrderDetails(
-        serviceOrderId: serviceOrderID,
-      );
+  void applyFilters({required int tabIndex}) {
+    final status = state.status?.apiValue ?? '';
+    final shiftType = state.shiftType?.apiValue;
 
-      state = state.copyWith(
-        ordersDetails: ordersDetails.details,
-        ordersDetailsStates: RequestStates.loaded,
-        ordersDetailsMessage: '',
-        orderCancelltionStates: RequestStates.init,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        ordersDetailsStates: RequestStates.error,
-        ordersDetailsMessage: e.toString(),
-      );
-    }
-  }
-
-  Future<void> orderCancelltion({required String serviceOrderID}) async {
-    state = state.copyWith(orderCancelltionStates: RequestStates.loading);
-
-    try {
-      final myOrdersRepo = ref.read(myOrdersRepositoryProvider);
-      await myOrdersRepo.orderCancelltion(serviceOrderId: serviceOrderID);
-
-      state = state.copyWith(
-        orderCancelltionStates: RequestStates.loaded,
-        orderCancelltionMessage: '',
-      );
-
-      fetchOrdersDetails(serviceOrderID: serviceOrderID);
-    } catch (e) {
-      state = state.copyWith(
-        orderCancelltionStates: RequestStates.error,
-        orderCancelltionMessage: e.toString(),
-      );
+    switch (tabIndex) {
+      case MyOrdersTabs.customDate:
+        ref
+            .read(customDateOrdersControllerProvider.notifier)
+            .applyFilters(status: status, shiftType: shiftType);
+      case MyOrdersTabs.today:
+        ref
+            .read(todayOrdersControllerProvider.notifier)
+            .applyFilters(status: status, shiftType: shiftType);
+      case MyOrdersTabs.tomorrow:
+        ref
+            .read(tomorrowOrdersControllerProvider.notifier)
+            .applyFilters(status: status, shiftType: shiftType);
     }
   }
 }

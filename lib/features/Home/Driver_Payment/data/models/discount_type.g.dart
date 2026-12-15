@@ -6,8 +6,8 @@ part of 'discount_type.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-DiscountTypes _$DiscountTypesFromJson(Map<String, dynamic> json) =>
-    DiscountTypes(
+_DiscountTypes _$DiscountTypesFromJson(Map<String, dynamic> json) =>
+    _DiscountTypes(
       statusCode: (json['status_code'] as num).toInt(),
       error: (json['error'] as num).toInt(),
       message: json['message'] as String,
@@ -16,7 +16,7 @@ DiscountTypes _$DiscountTypesFromJson(Map<String, dynamic> json) =>
           .toList(),
     );
 
-Map<String, dynamic> _$DiscountTypesToJson(DiscountTypes instance) =>
+Map<String, dynamic> _$DiscountTypesToJson(_DiscountTypes instance) =>
     <String, dynamic>{
       'status_code': instance.statusCode,
       'error': instance.error,
@@ -24,13 +24,13 @@ Map<String, dynamic> _$DiscountTypesToJson(DiscountTypes instance) =>
       'data': instance.data,
     };
 
-Discount _$DiscountFromJson(Map<String, dynamic> json) => Discount(
+_Discount _$DiscountFromJson(Map<String, dynamic> json) => _Discount(
   id: json['id'] as String,
   title: json['title'] as String,
   discountPercentage: (json['discount_percentage'] as num).toInt(),
 );
 
-Map<String, dynamic> _$DiscountToJson(Discount instance) => <String, dynamic>{
+Map<String, dynamic> _$DiscountToJson(_Discount instance) => <String, dynamic>{
   'id': instance.id,
   'title': instance.title,
   'discount_percentage': instance.discountPercentage,

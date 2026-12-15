@@ -5,79 +5,71 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hcs/gen/assets.gen.dart';
 import 'package:hcs/src/manager/app_strings.dart';
 import 'package:hcs/src/theme/app_colors.dart';
+import 'package:hcs/src/theme/app_text_style.dart';
 
-class CustomNavBar extends StatefulWidget {
-  final void Function(int) onTap;
-  final int currentIndex;
-
+class CustomNavBar extends StatelessWidget {
   const CustomNavBar({
     super.key,
     required this.onTap,
     required this.currentIndex,
   });
 
-  @override
-  State<CustomNavBar> createState() => _CustomNavBarState();
-}
+  final void Function(int) onTap;
+  final int currentIndex;
 
-class _CustomNavBarState extends State<CustomNavBar> {
-  final List<String> titles = [
-    AppStrings.home.tr(),
-    AppStrings.myOrders.tr(),
-    AppStrings.settings.tr(),
+  static const List<String> _titles = [
+    AppStrings.home,
+    AppStrings.myOrders,
+    AppStrings.settings,
   ];
+  static const double _unselectedAlpha = 0.5;
 
   @override
   Widget build(BuildContext context) {
-    final List<String> icons = [
+    final icons = [
       Assets.images.homeSelected.path,
       Assets.images.myordersSelected.path,
       Assets.images.settingsSelected.path,
     ];
     return SafeArea(
-      bottom: true,
       child: Container(
         padding: EdgeInsets.only(top: 20.h, bottom: 10.h),
         height: 85.h,
         width: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: AppColors.white,
-          borderRadius: const BorderRadius.only(
+          borderRadius: BorderRadius.only(
             topLeft: Radius.circular(24),
             topRight: Radius.circular(24),
           ),
         ),
         child: Row(
-          children: List.generate(3, (index) {
-            final isSelected = widget.currentIndex == index;
+          children: List.generate(_titles.length, (index) {
+            final color = currentIndex == index
+                ? AppColors.blueText
+                : AppColors.blueText.withValues(alpha: _unselectedAlpha);
             return Expanded(
-              child: InkWell(
-                onTap: () => widget.onTap(index),
-
-                child: Column(
-                  children: [
-                    SvgPicture.asset(
-                      icons[index],
-                      height: 24.h,
-                      width: 24.h,
-                      colorFilter: ColorFilter.mode(
-                        isSelected
-                            ? AppColors.blueText
-                            : AppColors.blueText.withValues(alpha: 0.5),
-                        BlendMode.srcIn,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: () => onTap(index),
+                  child: Column(
+                    children: [
+                      SvgPicture.asset(
+                        icons[index],
+                        height: 24.h,
+                        width: 24.h,
+                        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
                       ),
-                    ),
-                    5.verticalSpace,
-                    Text(
-                      titles[index].tr(),
-                      style: Theme.of(context).textTheme.displaySmall!.copyWith(
-                        fontSize: 12.sp,
-                        color: isSelected
-                            ? AppColors.blueText
-                            : AppColors.blueText.withValues(alpha: 0.5),
+                      5.verticalSpace,
+                      Text(
+                        _titles[index].tr(),
+                        style: AppTextStyle.poppinsRegular12.copyWith(
+                          color: color,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );

@@ -6,17 +6,19 @@ part of 'login_response_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
-    LoginResponse(
+_LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
+    _LoginResponse(
       message: json['message'] as String,
-      homePage: json['home_page'] as String,
-      fullName: json['full_name'] as String,
+      homePage: json['home_page'] as String?,
+      fullName: json['full_name'] as String?,
       statusCode: (json['status_code'] as num).toInt(),
       error: (json['error'] as num).toInt(),
-      data: Data.fromJson(json['data'] as Map<String, dynamic>),
+      data: json['data'] == null
+          ? null
+          : Data.fromJson(json['data'] as Map<String, dynamic>),
     );
 
-Map<String, dynamic> _$LoginResponseToJson(LoginResponse instance) =>
+Map<String, dynamic> _$LoginResponseToJson(_LoginResponse instance) =>
     <String, dynamic>{
       'message': instance.message,
       'home_page': instance.homePage,
@@ -26,9 +28,9 @@ Map<String, dynamic> _$LoginResponseToJson(LoginResponse instance) =>
       'data': instance.data,
     };
 
-Data _$DataFromJson(Map<String, dynamic> json) =>
-    Data(token: json['token'] as String);
+_Data _$DataFromJson(Map<String, dynamic> json) =>
+    _Data(token: json['token'] as String);
 
-Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
+Map<String, dynamic> _$DataToJson(_Data instance) => <String, dynamic>{
   'token': instance.token,
 };

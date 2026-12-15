@@ -6,55 +6,146 @@ part of 'auth_service.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$sharedPreferencesHash() => r'ca329d21cb9532acf76436fc839fde21c0b7f1e6';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [sharedPreferences].
 @ProviderFor(sharedPreferences)
-final sharedPreferencesProvider = FutureProvider<SharedPreferences>.internal(
-  sharedPreferences,
-  name: r'sharedPreferencesProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$sharedPreferencesHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final sharedPreferencesProvider = SharedPreferencesProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef SharedPreferencesRef = FutureProviderRef<SharedPreferences>;
-String _$isAuthinticatedHash() => r'06718e95e3ceea2ea9b79d792cbdee9e9cc4164c';
+final class SharedPreferencesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SharedPreferences>,
+          SharedPreferences,
+          FutureOr<SharedPreferences>
+        >
+    with
+        $FutureModifier<SharedPreferences>,
+        $FutureProvider<SharedPreferences> {
+  SharedPreferencesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sharedPreferencesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
-/// See also [isAuthinticated].
-@ProviderFor(isAuthinticated)
-final isAuthinticatedProvider = AutoDisposeProvider<bool>.internal(
-  isAuthinticated,
-  name: r'isAuthinticatedProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$isAuthinticatedHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+  @override
+  String debugGetCreateSourceHash() => _$sharedPreferencesHash();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef IsAuthinticatedRef = AutoDisposeProviderRef<bool>;
-String _$userDataHash() => r'6cda441dbd1dfae389161c05c4625322826cc927';
+  @$internal
+  @override
+  $FutureProviderElement<SharedPreferences> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
-/// See also [UserData].
+  @override
+  FutureOr<SharedPreferences> create(Ref ref) {
+    return sharedPreferences(ref);
+  }
+}
+
+String _$sharedPreferencesHash() => r'ad13470fe866595ad0f58a3e26f11048d94ef22e';
+
+/// Saved session: `(token, userName, userId)`, or `null` when logged out.
+
 @ProviderFor(UserData)
-final userDataProvider =
-    NotifierProvider<UserData, (String, String, int)?>.internal(
-      UserData.new,
-      name: r'userDataProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$userDataHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final userDataProvider = UserDataProvider._();
 
-typedef _$UserData = Notifier<(String, String, int)?>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+/// Saved session: `(token, userName, userId)`, or `null` when logged out.
+final class UserDataProvider
+    extends $NotifierProvider<UserData, (String, String, int)?> {
+  /// Saved session: `(token, userName, userId)`, or `null` when logged out.
+  UserDataProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'userDataProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$userDataHash();
+
+  @$internal
+  @override
+  UserData create() => UserData();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue((String, String, int)? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<(String, String, int)?>(value),
+    );
+  }
+}
+
+String _$userDataHash() => r'5c3a86b4feaad537eff11fc16786f88ce7de534d';
+
+/// Saved session: `(token, userName, userId)`, or `null` when logged out.
+
+abstract class _$UserData extends $Notifier<(String, String, int)?> {
+  (String, String, int)? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<(String, String, int)?, (String, String, int)?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<(String, String, int)?, (String, String, int)?>,
+              (String, String, int)?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(isAuthinticated)
+final isAuthinticatedProvider = IsAuthinticatedProvider._();
+
+final class IsAuthinticatedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  IsAuthinticatedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'isAuthinticatedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$isAuthinticatedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return isAuthinticated(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$isAuthinticatedHash() => r'bb61e135032f2caf548f5a8134fba0d62bc89be9';

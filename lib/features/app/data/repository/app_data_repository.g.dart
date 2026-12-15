@@ -1,0 +1,57 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_data_repository.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(appDataRepository)
+final appDataRepositoryProvider = AppDataRepositoryProvider._();
+
+final class AppDataRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AppDataRepository,
+          AppDataRepository,
+          AppDataRepository
+        >
+    with $Provider<AppDataRepository> {
+  AppDataRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appDataRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appDataRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppDataRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AppDataRepository create(Ref ref) {
+    return appDataRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppDataRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppDataRepository>(value),
+    );
+  }
+}
+
+String _$appDataRepositoryHash() => r'b4a82190b4429ba874735dda56bd29218bf555e4';

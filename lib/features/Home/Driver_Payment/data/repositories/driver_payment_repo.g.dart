@@ -6,24 +6,53 @@ part of 'driver_payment_repo.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$driverPaymentRepositoryHash() =>
-    r'0bfa93dd78e133af8bb12a4517f41f177633aadc';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [driverPaymentRepository].
 @ProviderFor(driverPaymentRepository)
-final driverPaymentRepositoryProvider =
-    Provider<DriverPaymentRepository>.internal(
-      driverPaymentRepository,
-      name: r'driverPaymentRepositoryProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$driverPaymentRepositoryHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final driverPaymentRepositoryProvider = DriverPaymentRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef DriverPaymentRepositoryRef = ProviderRef<DriverPaymentRepository>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class DriverPaymentRepositoryProvider
+    extends
+        $FunctionalProvider<
+          DriverPaymentRepository,
+          DriverPaymentRepository,
+          DriverPaymentRepository
+        >
+    with $Provider<DriverPaymentRepository> {
+  DriverPaymentRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'driverPaymentRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$driverPaymentRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<DriverPaymentRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  DriverPaymentRepository create(Ref ref) {
+    return driverPaymentRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DriverPaymentRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DriverPaymentRepository>(value),
+    );
+  }
+}
+
+String _$driverPaymentRepositoryHash() =>
+    r'43f26b671fb37c04233f554769b7989f9c63d5c7';

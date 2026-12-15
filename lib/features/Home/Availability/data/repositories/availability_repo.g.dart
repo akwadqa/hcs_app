@@ -6,24 +6,53 @@ part of 'availability_repo.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$availabilityRepositoryHash() =>
-    r'8f0c4f87aed7ba0cee839d6d13059448a1fd13a8';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// See also [availabilityRepository].
 @ProviderFor(availabilityRepository)
-final availabilityRepositoryProvider =
-    Provider<AvailabilityRepository>.internal(
-      availabilityRepository,
-      name: r'availabilityRepositoryProvider',
-      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-          ? null
-          : _$availabilityRepositoryHash,
-      dependencies: null,
-      allTransitiveDependencies: null,
-    );
+final availabilityRepositoryProvider = AvailabilityRepositoryProvider._();
 
-@Deprecated('Will be removed in 3.0. Use Ref instead')
-// ignore: unused_element
-typedef AvailabilityRepositoryRef = ProviderRef<AvailabilityRepository>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package
+final class AvailabilityRepositoryProvider
+    extends
+        $FunctionalProvider<
+          AvailabilityRepository,
+          AvailabilityRepository,
+          AvailabilityRepository
+        >
+    with $Provider<AvailabilityRepository> {
+  AvailabilityRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'availabilityRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$availabilityRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<AvailabilityRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AvailabilityRepository create(Ref ref) {
+    return availabilityRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AvailabilityRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AvailabilityRepository>(value),
+    );
+  }
+}
+
+String _$availabilityRepositoryHash() =>
+    r'6fa8f0a77374cf3320d2d80b9e26f3ef5d686e98';

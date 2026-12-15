@@ -1,41 +1,43 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class RiverpodObserver extends ProviderObserver {
+/// Logs provider lifecycle events in debug builds only.
+final class RiverpodObserver extends ProviderObserver {
   @override
-  void didAddProvider(
-    ProviderBase<Object?> provider,
-    Object? value,
-    ProviderContainer container,
-  ) {
-    debugPrint('Provider $provider was initialized with $value');
+  void didAddProvider(ProviderObserverContext context, Object? value) {
+    if (kDebugMode) {
+      debugPrint('Provider ${context.provider} was initialized with $value');
+    }
   }
 
   @override
-  void didDisposeProvider(
-    ProviderBase<Object?> provider,
-    ProviderContainer container,
-  ) {
-    debugPrint('Provider $provider was disposed');
+  void didDisposeProvider(ProviderObserverContext context) {
+    if (kDebugMode) {
+      debugPrint('Provider ${context.provider} was disposed');
+    }
   }
 
   @override
   void didUpdateProvider(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object? previousValue,
     Object? newValue,
-    ProviderContainer container,
   ) {
-    debugPrint('Provider $provider updated from $previousValue to $newValue');
+    if (kDebugMode) {
+      debugPrint(
+        'Provider ${context.provider} updated from $previousValue to $newValue',
+      );
+    }
   }
 
   @override
   void providerDidFail(
-    ProviderBase<Object?> provider,
+    ProviderObserverContext context,
     Object error,
     StackTrace stackTrace,
-    ProviderContainer container,
   ) {
-    debugPrint('Provider $provider threw $error at $stackTrace');
+    if (kDebugMode) {
+      debugPrint('Provider ${context.provider} threw $error at $stackTrace');
+    }
   }
 }

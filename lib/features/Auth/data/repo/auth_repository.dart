@@ -1,71 +1,30 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hcs/features/Auth/data/models/login_response_model.dart';
+import 'package:hcs/features/Auth/data/datasources/auth_remote_datasource.dart';
 import 'package:hcs/features/Auth/data/models/login_params.dart';
-import 'package:hcs/src/constants/api_constance.dart';
-import 'package:hcs/src/network/network_service.dart';
+import 'package:hcs/src/network/exception/dio_exceptions.dart';
+import 'package:hcs/src/network/services/dio_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'auth_repository.g.dart';
 
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) =>
-    AuthRepository(ref.watch(networkServiceProvider()));
+    AuthRepository(AuthRemoteDatasource(ref.watch(networkServiceProvider)));
 
 class AuthRepository {
-  final NetworkService _networkService;
+  final AuthRemoteDatasource _remoteDatasource;
 
-  AuthRepository(this._networkService);
+  AuthRepository(this._remoteDatasource);
 
-  // /// Handle API response and only allow access to message and status_code
-  // Future<String> _handleAuthResponse(Map<String, dynamic> responseData) async {
-  //   final int? statusCode = responseData['status_code'];
-  //   final String? message = responseData['message'];
-
-  //   if (statusCode == 200) {
-  //     return message ?? "";
-  //   } else {
-  //     throw Exception(message ?? "An unknown error occurred");
-  //   }
-  // }
-
-  /// Login API request
-  Future<(String,String)> login(LoginParams params) async {
-    var formData = FormData.fromMap({
-      'email': params.email,
-      'password': params.pass,
-      'action':"supervisor",
-    });
-
-    final response = await _networkService.post(
-      ApiConstance.loginPath,
-      formData,
-    );
-
-    final data = json.encode(response.data);
-    if (response.statusCode == 200) {
-      return (loginResponseFromJson(data).data.token,loginResponseFromJson(data).fullName);
-    } else {
-      throw Exception(response.message ?? "An unknown error occurred");
-    }
-    // return await _handleAuthResponse(response.data);
+  /// Returns `(token, fullName)`.
+  Future<(String, String)> login(LoginParams params) async {
+    final response = await _remoteDatasource.login(params);
+    final token = response.data?.token;
+    if (token == null) throw AppException(response.message);
+    return (token, response.fullName ?? '');
   }
 
   Future<bool> forgotPassword(String email) async {
-    var formData = FormData.fromMap({'email': email});
-
-    final response = await _networkService.post(
-      ApiConstance.forgotPassword(email),
-      formData,
-    );
-
-    if (response.statusCode == 200) {
-      return true;
-    } else {
-      throw Exception(response.message ?? "An unknown error occurred");
-    }
-    // return await _handleAuthResponse(response.data);
+    await _remoteDatasource.forgotPassword(email);
+    return true;
   }
 }

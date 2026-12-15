@@ -1,68 +1,58 @@
-import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hcs/features/Home/Availability/data/models/packages_model.dart';
-import 'package:hcs/src/enums/request_state.dart';
+import 'package:hcs/features/Home/Employees/data/models/employees_model.dart';
+import 'package:hcs/src/enums/service_type.dart';
 
-class ServiceConfigState extends Equatable {
-  final String? selectedServiceType;
-  final String selectedShiftType;
-  final PackagesData? selectedPackage;
-  final String selectedDate;
-  final List<PackagesData> packages;
-  final RequestStates packagesStates;
-  final String? packagesMessage;
-  final List<String> selectedDays; // New field
-  final String firstVisitDate;
-  final String lastVisitDate;
+part 'service_config_state.freezed.dart';
 
-  const ServiceConfigState({
-    this.selectedServiceType,
-    this.selectedShiftType = 'Morning Shift',
-    this.selectedPackage,
-    this.selectedDate = '',
-    this.packages = const [],
-    this.packagesStates = RequestStates.init,
-    this.packagesMessage = '',
-    this.selectedDays = const [],
-    this.firstVisitDate = '',
-    this.lastVisitDate = '',
-  });
+/// `ShiftType.morning.apiValue` (annotations need a constant).
+const String _defaultShift = 'Morning Shift';
 
-  ServiceConfigState copyWith({
+@freezed
+abstract class ServiceConfigState with _$ServiceConfigState {
+  const ServiceConfigState._();
+
+  const factory ServiceConfigState({
     String? selectedServiceType,
-    String? selectedShiftType,
+    @Default(_defaultShift) String selectedShiftType,
+    @Default(false) bool isPartTime,
     PackagesData? selectedPackage,
-    String? selectedDate,
-    List<PackagesData>? packages,
-    RequestStates? packagesStates,
-    String? packagesMessage,
-    List<String>? selectedDays,
-    String? firstVisitDate,
-    String? lastVisitDate,
-  }) {
-    return ServiceConfigState(
-      selectedServiceType: selectedServiceType ?? this.selectedServiceType,
-      selectedShiftType: selectedShiftType ?? this.selectedShiftType,
-      selectedPackage: selectedPackage ?? this.selectedPackage,
-      selectedDate: selectedDate ?? this.selectedDate,
-      packages: packages ?? this.packages,
-      packagesStates: packagesStates ?? this.packagesStates,
-      packagesMessage: packagesMessage ?? this.packagesMessage,
-      selectedDays: selectedDays ?? this.selectedDays,
-      firstVisitDate: firstVisitDate ?? this.firstVisitDate,
-      lastVisitDate: lastVisitDate ?? this.lastVisitDate,
-    );
-  }
 
-  @override
-  List<Object?> get props => [
-    selectedServiceType,
-    selectedShiftType,
-    selectedPackage,
-    selectedDate,
-    packages,
-    packagesStates,
-    selectedDays,
-    firstVisitDate,
-    lastVisitDate,
-  ];
+    /// `yyyy-MM-dd`.
+    @Default('') String selectedDate,
+    @Default([]) List<PackagesData> packages,
+
+    /// Status of the last `fetchPackages` call.
+    @Default(AsyncLoading()) AsyncValue<void> packagesRequest,
+
+    /// Lowercase English week day names, as sent to the API.
+    @Default([]) List<String> selectedDays,
+    @Default([]) List<String> submitOrderSelectedDays,
+    @Default('') String firstVisitDate,
+    @Default('') String lastVisitDate,
+    List<DateTime>? generatedDates,
+    @Default('') String? selectedPartTimeShift,
+
+    /// Dates already locked with employees.
+    List<DateTime>? assignedDates,
+
+    /// Keys are `yyyy-MM-dd`.
+    Map<String, List<Employee>>? assignedEmployeesPerDate,
+    Map<String, String>? assignedShiftPerDate,
+    Map<String, String>? assignedServiceCategory,
+    int? remainingVisits,
+    DateTime? selectedVisitDate,
+  }) = _ServiceConfigState;
+
+  bool get isOvertimeService =>
+      selectedServiceType == ServiceType.overtime.apiValue;
+
+  /// Single-date flow (On Call, Overtime); `false` only for Packages.
+  bool get isDailyService =>
+      selectedPackage?.id == PackageIds.daily ||
+      ServiceType.fromApiValue(
+            selectedServiceType ?? ServiceType.onCall.apiValue,
+          ) !=
+          ServiceType.packages;
 }

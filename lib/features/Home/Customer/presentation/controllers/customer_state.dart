@@ -1,51 +1,18 @@
-import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hcs/features/Home/Customer/data/models/customers_model.dart';
-import 'package:hcs/src/enums/request_state.dart';
 
-class CustomerState extends Equatable {
-  //customers
-  final int? currentCustomersPage;
-  final List<Customers> customers;
-  final RequestStates customersStates;
-  final String? customersMessage;
-  final Customers? selectedCustomer;
-  final String customerSearchedFor;
+part 'customer_state.freezed.dart';
 
-  const CustomerState({
-    //customers
-    this.currentCustomersPage,
-    this.customers = const [],
-    this.customersStates = RequestStates.init,
-    this.customersMessage = '',
-    this.selectedCustomer,
-    this.customerSearchedFor = '',
-  });
-  CustomerState copyWith({
-    //customers
+@freezed
+abstract class CustomerState with _$CustomerState {
+  const factory CustomerState({
+    @Default(AsyncLoading()) AsyncValue<List<Customers>> customers,
+    @Default(AsyncData(null)) AsyncValue<void> addCustomer,
+
+    /// Next page to load, `null` when there is no more data.
     int? currentCustomersPage,
-    List<Customers>? customers,
-    RequestStates? customersStates,
-    String? customersMessage,
     Customers? selectedCustomer,
-    String? customerSearchedFor,
-  }) {
-    return CustomerState(
-      //customers
-      currentCustomersPage: currentCustomersPage,
-      customers: customers ?? this.customers,
-      customersStates: customersStates ?? this.customersStates,
-      customersMessage: customersMessage ?? this.customersMessage,
-      selectedCustomer: selectedCustomer,
-      customerSearchedFor: customerSearchedFor ?? this.customerSearchedFor,
-    );
-  }
-
-  @override
-  List<Object?> get props => [
-    //customers
-    currentCustomersPage,
-    customers,
-    customersStates,
-    customersMessage, selectedCustomer, customerSearchedFor,
-  ];
+    @Default('') String customerSearchedFor,
+  }) = _CustomerState;
 }

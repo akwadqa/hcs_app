@@ -1,14 +1,9 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class LoginParams extends Equatable {
-  final String email;
-  final String pass;
+part 'login_params.freezed.dart';
 
-  const LoginParams({
-    required this.email,
-    required this.pass,
-  });
-
-  @override
-  List<Object?> get props => [email, pass];
+@freezed
+abstract class LoginParams with _$LoginParams {
+  const factory LoginParams({required String email, required String pass}) =
+      _LoginParams;
 }

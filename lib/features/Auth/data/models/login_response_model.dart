@@ -1,57 +1,33 @@
-// To parse this JSON data, do
-//
-//     final loginResponse = loginResponseFromJson(jsonString);
-
-import 'package:json_annotation/json_annotation.dart';
 import 'dart:convert';
 
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'login_response_model.freezed.dart';
 part 'login_response_model.g.dart';
 
 LoginResponse loginResponseFromJson(String str) =>
-    LoginResponse.fromJson(json.decode(str));
+    LoginResponse.fromJson(json.decode(str) as Map<String, dynamic>);
 
 String loginResponseToJson(LoginResponse data) => json.encode(data.toJson());
 
-@JsonSerializable()
-class LoginResponse {
-  @JsonKey(name: "message")
-  String message;
-  @JsonKey(name: "home_page")
-  String homePage;
-  @JsonKey(name: "full_name")
-  String fullName;  
-  @JsonKey(name: "status_code")
-  int statusCode;
-  @JsonKey(name: "error")
-  int error;
-  @JsonKey(name: "data")
-  Data data;
-
-  LoginResponse({
-    required this.message,
-    required this.homePage,
-    required this.fullName,
-    required this.statusCode,
-    required this.error,
-    required this.data,
-  });
+@freezed
+abstract class LoginResponse with _$LoginResponse {
+  const factory LoginResponse({
+    @JsonKey(name: 'message') required String message,
+    @JsonKey(name: 'home_page') String? homePage,
+    @JsonKey(name: 'full_name') String? fullName,
+    @JsonKey(name: 'status_code') required int statusCode,
+    @JsonKey(name: 'error') required int error,
+    @JsonKey(name: 'data') Data? data,
+  }) = _LoginResponse;
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) =>
       _$LoginResponseFromJson(json);
-
-  Map<String, dynamic> toJson() => _$LoginResponseToJson(this);
 }
 
-@JsonSerializable()
-class Data {
-  @JsonKey(name: "token")
-  String token;
-
-  Data({
-    required this.token,
-  });
+@freezed
+abstract class Data with _$Data {
+  const factory Data({@JsonKey(name: 'token') required String token}) = _Data;
 
   factory Data.fromJson(Map<String, dynamic> json) => _$DataFromJson(json);
-
-  Map<String, dynamic> toJson() => _$DataToJson(this);
 }
